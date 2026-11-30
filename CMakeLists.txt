@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)  # Colored diagnostics, FIND_PACKAGE_ARGS
+cmake_minimum_required(VERSION 3.28)  # C++20 modules support
 project(usos-rpc VERSION 1.1.0 HOMEPAGE_URL "github.com/Kacper0510/usos-rpc")
 set(usos-rpc_COPYRIGHT "(c) 2024-2026 Kacper Wojciuch <kacper.b.wojciuch@gmail.com>")
 message("[usos-rpc] Starting CMake configuration")
@@ -18,17 +18,20 @@ set(CMAKE_COLOR_DIAGNOSTICS ON)
 # For VS Code
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# 'date' uses old CMake version
-set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-
 #[==============================[
   Main executable
 ]==============================]#
 
 add_executable(usos-rpc)
-target_include_directories(usos-rpc PRIVATE "src")
-file(GLOB_RECURSE sources "src/*.cpp" "src/*.hpp")
-target_sources(usos-rpc PRIVATE ${sources})
+target_sources(usos-rpc PRIVATE "src/main.cpp")
+file(GLOB_RECURSE modules CONFIGURE_DEPENDS "src/*.cppm")
+target_sources(
+  usos-rpc PRIVATE
+  FILE_SET modules
+  TYPE CXX_MODULES
+  BASE_DIRS "src"
+  FILES ${modules}
+)
 
 # No subfolders in bin on MSVC
 set_property(TARGET usos-rpc PROPERTY RUNTIME_OUTPUT_DIRECTORY $<1:${PROJECT_SOURCE_DIR}/bin>)
@@ -44,7 +47,8 @@ endif()
 
 set(gcc_like_cxx "$<COMPILE_LANG_AND_ID:CXX,ARMClang,AppleClang,Clang,GNU,LCC>")
 set(msvc_cxx "$<COMPILE_LANG_AND_ID:CXX,MSVC>")
-target_compile_options(usos-rpc INTERFACE
+target_compile_options(
+  usos-rpc INTERFACE
   "$<${gcc_like_cxx}:-Wall;-Wextra;-Wshadow;-Wunused;-pedantic>"
   "$<${msvc_cxx}:-W3>"
 )
@@ -204,8 +208,8 @@ message("[usos-rpc] Embedded following files: ${resources_str}")
 # Include info about embedded files in build info header
 set(usos-rpc_EMBEDDED_FILES "\n")
 foreach(resource ${resources})
-  if(resource MATCHES ".ansi$" OR resource MATCHES ".service$")  # Skip automatic unpacking for certain files
-    continue()
+  if(resource MATCHES ".ansi$" OR resource MATCHES ".service$")
+    continue()  # Skip automatic unpacking for certain files
   endif()
   if(WIN32)
     # Path separator fix
@@ -213,7 +217,10 @@ foreach(resource ${resources})
   else()
     set(resource_name ${resource})
   endif()
-  string(APPEND usos-rpc_EMBEDDED_FILES "{\"${resource_name}\", b::embed<\"resources/${resource}\">().data()},\n")
+  string(
+    APPEND usos-rpc_EMBEDDED_FILES
+    "{\"${resource_name}\", b::embed<\"resources/${resource}\">().data()},\n"
+  )
 endforeach()
 
 #[==============================[
@@ -236,7 +243,12 @@ else()
   set(usos-rpc_FULL_VERSION "${CMAKE_PROJECT_VERSION}+${git_commit_string}")
 endif()
 
-target_include_directories(usos-rpc PRIVATE "${PROJECT_BINARY_DIR}/generated")
-configure_file("src/build_info.hpp.in" "generated/build_info.hpp")
-target_sources(usos-rpc PRIVATE "${PROJECT_BINARY_DIR}/generated/build_info.hpp")
+configure_file("src/build_info.cppm.in" "${PROJECT_BINARY_DIR}/generated/build_info.cppm")
+target_sources(
+  usos-rpc PRIVATE
+  FILE_SET modules
+  TYPE CXX_MODULES
+  BASE_DIRS "${PROJECT_BINARY_DIR}"
+  FILES "${PROJECT_BINARY_DIR}/generated/build_info.cppm"
+)
 message("[usos-rpc] Exported '${usos-rpc_FULL_VERSION}' to build_info.hpp")

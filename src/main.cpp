@@ -5,19 +5,19 @@
 #include <string>
 #include <vector>
 
-#include "commands/default.hpp"
-#include "commands/extract.hpp"
-#include "commands/info.hpp"
-#include "exceptions.hpp"
-#include "logging.hpp"
-#include "preinit.hpp"
-#include "utilities.hpp"
+import usos_rpc.commands.app;
+import usos_rpc.commands.extract;
+import usos_rpc.commands.info;
+import usos_rpc.exceptions;
+import usos_rpc.logging;
+import usos_rpc.preinit;
+import usos_rpc.utilities;
 
-#ifdef _WIN32
-    #include "commands/windows.hpp"
+#ifdef _WIN32  // clang-format off
+    import usos_rpc.commands.windows;
 #else
-    #include "commands/systemd.hpp"
-#endif
+    import usos_rpc.commands.systemd;
+#endif  // clang-format on
 
 /// @brief De facto true main function. Chooses appropriate action based on given command, if any.
 /// @param args reversed command line argument list
@@ -58,7 +58,7 @@ void choose_command(std::vector<std::string>& args) {  // clang-format off
     #endif
 
     initialize_config();
-    commands::run_default();
+    commands::run_app();
 }  // clang-format on
 
 /// @brief Entry point of the program.

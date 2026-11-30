@@ -1,20 +1,25 @@
 /// @file
 /// @brief iCalendar event representation.
 
-#pragma once
+module;
 
+#include <chrono>
+#include <format>
 #include <optional>
 #include <string>
 #include <tuple>
 #include <variant>
 
-#include "../exceptions.hpp"
-#include "utilities.hpp"
+export module usos_rpc.icalendar.event;
+
+import usos_rpc.exceptions;
+import usos_rpc.logging;
+import usos_rpc.utilities;
 
 namespace usos_rpc::icalendar {
 
     /// @brief Represents a single event in the timetable, for example a lecture or a class.
-    class Event {
+    export class Event {
         /// @brief Unique identifier of the event.
         std::string _uid;
         /// @brief University subject.
@@ -223,7 +228,7 @@ namespace usos_rpc::icalendar {
 
 namespace std {
 
-    template <>
+    export template <>
     struct formatter<usos_rpc::icalendar::Event> {
         constexpr auto parse(format_parse_context& ctx) {
             auto it = ctx.begin();

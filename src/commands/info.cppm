@@ -1,22 +1,24 @@
 /// @file
 /// @brief Informational commands' definitions.
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <format>
 
-#include "../files.hpp"
-#include "../logging.hpp"
-#include "../utilities.hpp"
-#include "build_info.hpp"
-
 #include "battery/embed.hpp"
+
+export module usos_rpc.commands.info;
+
+import usos_rpc.files;
+import usos_rpc.logging;
+import usos_rpc.utilities;
+import usos_rpc.build_info;
 
 namespace usos_rpc::commands {
 
     /// @brief Prints the version of the program.
-    void version() {
+    export void version() {
         lprint("USOS Discord Rich Presence {}\n{}\nhttps://{}\n\nDependencies:\n", FULL_VERSION, COPYRIGHT, GITHUB_URL);
         std::for_each(DEPENDENCIES.begin(), DEPENDENCIES.end(), [](const auto& dep) {
             lprint(" - {}\n", dep);
@@ -24,7 +26,7 @@ namespace usos_rpc::commands {
     }
 
     /// @brief Prints the help message.
-    void help() {  // clang-format off
+    export void help() {  // clang-format off
         const char* more_help = "";
         #ifdef _WIN32
             more_help = b::embed<"resources/windows.ansi">().data();
@@ -40,7 +42,7 @@ namespace usos_rpc::commands {
     }  // clang-format on
 
     /// @brief Prints the auto-selected config directory.
-    void config() {
+    export void config() {
         lprint("{}\n", get_config_directory()->string());
     }
 

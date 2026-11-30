@@ -1,25 +1,28 @@
 /// @file
 /// @brief Windows-specific registry manipulation commands.
 
-#pragma once
+module;
 
 #include <format>
 
-#include "../files.hpp"
-#include "../exceptions.hpp"
+#ifdef _WIN32
+    #include <windows.h>
+#endif
 
-#include <windows.h>
+export module usos_rpc.commands.windows;
 
-namespace {
-    /// @brief Autostart registry key.
-    constexpr const wchar_t* AUTOSTART_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-}
+import usos_rpc.exceptions;
+import usos_rpc.files;
 
+/// @brief Autostart registry key.
+constexpr const wchar_t* AUTOSTART_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+
+#ifdef _WIN32
 namespace usos_rpc::commands {
 
     /// @brief Creates or modifies autostart entry.
     /// @throws usos_rpc::Exception when registry operations fail
-    void install() {
+    export void install() {
         auto exe_path = std::format(L"\"{}\" -b", get_executable_path().native());
         auto status = RegSetKeyValueW(
             HKEY_CURRENT_USER,
@@ -49,7 +52,7 @@ namespace usos_rpc::commands {
 
     /// @brief Deletes autostart entry.
     /// @throws usos_rpc::Exception when registry operations fail
-    void uninstall() {
+    export void uninstall() {
         HKEY key_path = nullptr;
         auto status = RegOpenKeyExW(HKEY_CURRENT_USER, AUTOSTART_KEY, 0, KEY_SET_VALUE, &key_path);
         if (status != ERROR_SUCCESS) {
@@ -81,5 +84,5 @@ namespace usos_rpc::commands {
         LocalFree(error_message);
         throw ex;
     }
-
 }
+#endif

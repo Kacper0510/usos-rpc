@@ -1,22 +1,26 @@
 /// @file
 /// @brief Linux service manipulation commands via systemd.
 
-#pragma once
+module;
 
 #include <cstdlib>
 #include <filesystem>
 #include <format>
 
-#include "../files.hpp"
-#include "../logging.hpp"
-
 #include "battery/embed.hpp"
 
+export module usos_rpc.commands.systemd;
+
+import usos_rpc.exceptions;
+import usos_rpc.files;
+import usos_rpc.logging;
+
+#ifndef _WIN32
 namespace usos_rpc::commands {
 
     /// @brief Creates or updates systemd service.
     /// @throws usos_rpc::Exception when system commands or file operations fail
-    void install() {
+    export void install() {
         auto service_path = get_base_directory() / "systemd" / "user";
         std::filesystem::create_directories(service_path);
         service_path /= "usos-rpc.service";
@@ -38,7 +42,7 @@ namespace usos_rpc::commands {
 
     /// @brief Deletes systemd service.
     /// @throws usos_rpc::Exception when system commands or file operations fail
-    void uninstall() {
+    export void uninstall() {
         auto status = std::system("systemctl --user disable usos-rpc.service");
         if (status != 0) {
             throw Exception(ExceptionType::SYSTEMD, "Failed to disable service!");
@@ -49,3 +53,4 @@ namespace usos_rpc::commands {
     }
 
 }
+#endif

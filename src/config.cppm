@@ -1,37 +1,36 @@
 /// @file
 /// @brief Configuration file structure definition.
 
-#pragma once
+module;
 
 #include <chrono>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <regex>
 #include <string>
-#include <format>
-
-#include "exceptions.hpp"
-#include "files.hpp"
-#include "icalendar/calendar.hpp"
-#include "icalendar/parser.hpp"
-#include "requests.hpp"
 
 #include "discord_rpc.h"
 #include "toml++/toml.hpp"
 
-namespace {
+export module usos_rpc.config;
 
-    /// @brief Regular expression for a valid Discord identifier (uint64_t).
-    const std::regex DISCORD_ID(R"(\d{1,20})");
-    /// @brief Regular expression for removing DTSTAMP occurences.
-    const std::regex DTSTAMP(R"(\nDTSTAMP;VALUE=DATE-TIME:\d{8}T\d{6}Z?\r?\n)");
+import usos_rpc.exceptions;
+import usos_rpc.files;
+import usos_rpc.icalendar.calendar;
+import usos_rpc.icalendar.event;
+import usos_rpc.icalendar.parser;
+import usos_rpc.requests;
 
-}
+/// @brief Regular expression for a valid Discord identifier (uint64_t).
+const std::regex DISCORD_ID(R"(\d{1,20})");
+/// @brief Regular expression for removing DTSTAMP occurences.
+const std::regex DTSTAMP(R"(\nDTSTAMP;VALUE=DATE-TIME:\d{8}T\d{6}Z?\r?\n)");
 
 namespace usos_rpc {
 
     /// @brief Represents config.toml structure. For more info, open the default file in resources directory.
-    class Config {
+    export class Config {
         /// @brief iCalendar file path or http/webcal link.
         std::string _calendar_location;
         /// @brief Discord Rich Presence application identifier.
@@ -183,7 +182,7 @@ namespace usos_rpc {
     /// @brief Reads and parses config.toml.
     /// @return parsed Config instance
     /// @throws usos_rpc::Exception when reading or parsing the file fails
-    Config read_config() {
+    export Config read_config() {
         auto path = *get_config_directory() / "config.toml";
         auto contents = read_file(path.string());
         try {

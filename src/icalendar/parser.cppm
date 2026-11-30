@@ -1,7 +1,7 @@
 /// @file
 /// @brief iCalendar format parser.
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <optional>
@@ -10,98 +10,96 @@
 #include <string>
 #include <vector>
 
-#include "../exceptions.hpp"
-#include "../utilities.hpp"
-#include "calendar.hpp"
-#include "event.hpp"
+export module usos_rpc.icalendar.parser;
 
-namespace {
+import usos_rpc.exceptions;
+import usos_rpc.utilities;
+import usos_rpc.icalendar.calendar;
+import usos_rpc.icalendar.event;
 
-    /// @brief Splits the iCalendar text into singular lines/properties.
-    /// @param text text of an iCalendar file
-    /// @return preprocessed vector of properties
-    [[nodiscard]]
-    std::vector<std::string> preprocess(const std::string& text) {
-        auto lines = usos_rpc::split(text, "\n");
-        auto iter = lines.begin();
-        while (iter != lines.end()) {
-            auto current = usos_rpc::strip(*iter);
-            if (current.empty()) {
-                iter = lines.erase(iter);
-                continue;
-            }
-
-            if (iter->starts_with(" ")) {
-                auto previous = iter - 1;
-                previous->append(current);
-                iter = lines.erase(iter);
-            } else {
-                *iter = current;
-                iter++;
-            }
+/// @brief Splits the iCalendar text into singular lines/properties.
+/// @param text text of an iCalendar file
+/// @return preprocessed vector of properties
+[[nodiscard]]
+std::vector<std::string> preprocess(const std::string& text) {
+    auto lines = usos_rpc::split(text, "\n");
+    auto iter = lines.begin();
+    while (iter != lines.end()) {
+        auto current = usos_rpc::strip(*iter);
+        if (current.empty()) {
+            iter = lines.erase(iter);
+            continue;
         }
-        return lines;
-    }
 
-    /// @brief Regular expression for backslash-n sequence.
-    const std::regex NEWLINE(R"(\\n)");
-    /// @brief Regular expression for backslash-comma sequence.
-    const std::regex COMMA(R"(\\,)");
-
-    /// @brief Fixes escaped characters in the iCalendar text.
-    /// @param lines vector of properties
-    void fix_escapes(std::vector<std::string>& lines) {
-        std::for_each(lines.begin(), lines.end(), [](std::string& line) {
-            line = std::regex_replace(line, NEWLINE, "\n");
-            line = std::regex_replace(line, COMMA, ",");
-        });
-    }
-
-    using lines_iterator = std::vector<std::string>::const_iterator;
-
-    /// @brief Extracts a property from the iCalendar text.
-    /// @param begin beginning of the line range
-    /// @param end end of the line range
-    /// @param name property name
-    /// @return property value or std::nullopt when not found
-    [[nodiscard]]
-    std::optional<std::string> get_optional_property(
-        const lines_iterator& begin, const lines_iterator& end, const std::string& name
-    ) {
-        auto iter = std::find_if(begin, end, [&name](const std::string& line) {
-            return line.starts_with(name);
-        });
-        if (iter == end) {
-            return std::nullopt;
+        if (iter->starts_with(" ")) {
+            auto previous = iter - 1;
+            previous->append(current);
+            iter = lines.erase(iter);
+        } else {
+            *iter = current;
+            iter++;
         }
-        return iter->substr(name.size() + 1);
     }
+    return lines;
+}
 
-    /// @brief Extracts a property from the iCalendar text.
-    /// @param begin beginning of the line range
-    /// @param end end of the line range
-    /// @param name property name
-    /// @return property value
-    /// @throws usos_rpc::Exception when the property is missing
-    [[nodiscard]]
-    std::string get_property(const lines_iterator& begin, const lines_iterator& end, const std::string& name) {
-        auto prop = get_optional_property(begin, end, name);
-        if (prop.has_value()) {
-            return prop.value();
-        }
-        throw usos_rpc::Exception(usos_rpc::ExceptionType::ICALENDAR, "Missing property: {}", name);
+/// @brief Regular expression for backslash-n sequence.
+const std::regex NEWLINE(R"(\\n)");
+/// @brief Regular expression for backslash-comma sequence.
+const std::regex COMMA(R"(\\,)");
+
+/// @brief Fixes escaped characters in the iCalendar text.
+/// @param lines vector of properties
+void fix_escapes(std::vector<std::string>& lines) {
+    std::for_each(lines.begin(), lines.end(), [](std::string& line) {
+        line = std::regex_replace(line, NEWLINE, "\n");
+        line = std::regex_replace(line, COMMA, ",");
+    });
+}
+
+using lines_iterator = std::vector<std::string>::const_iterator;
+
+/// @brief Extracts a property from the iCalendar text.
+/// @param begin beginning of the line range
+/// @param end end of the line range
+/// @param name property name
+/// @return property value or std::nullopt when not found
+[[nodiscard]]
+std::optional<std::string> get_optional_property(
+    const lines_iterator& begin, const lines_iterator& end, const std::string& name
+) {
+    auto iter = std::find_if(begin, end, [&name](const std::string& line) {
+        return line.starts_with(name);
+    });
+    if (iter == end) {
+        return std::nullopt;
     }
+    return iter->substr(name.size() + 1);
+}
 
-    /// @brief Extracts a property from the iCalendar text.
-    /// @param lines vector of properties
-    /// @param name property name
-    /// @return property value
-    /// @throws usos_rpc::Exception when the property is missing
-    [[nodiscard]]
-    std::string get_property(const std::vector<std::string>& lines, const std::string& name) {
-        return get_property(lines.begin(), lines.end(), name);
+/// @brief Extracts a property from the iCalendar text.
+/// @param begin beginning of the line range
+/// @param end end of the line range
+/// @param name property name
+/// @return property value
+/// @throws usos_rpc::Exception when the property is missing
+[[nodiscard]]
+std::string get_property(const lines_iterator& begin, const lines_iterator& end, const std::string& name) {
+    auto prop = get_optional_property(begin, end, name);
+    if (prop.has_value()) {
+        return prop.value();
     }
+    throw usos_rpc::Exception(usos_rpc::ExceptionType::ICALENDAR, "Missing property: {}", name);
+}
 
+/// @brief Extracts a property from the iCalendar text.
+/// @param lines vector of properties
+/// @param name property name
+/// @return property value
+/// @throws usos_rpc::Exception when the property is missing
+[[nodiscard]]
+std::string get_property(const std::vector<std::string>& lines, const std::string& name) {
+    return get_property(lines.begin(), lines.end(), name);
 }
 
 namespace usos_rpc::icalendar {
@@ -110,7 +108,7 @@ namespace usos_rpc::icalendar {
     /// @param text text of an iCalendar file
     /// @return parsed calendar data
     /// @throws usos_rpc::Exception when parsing fails
-    [[nodiscard]]
+    export [[nodiscard]]
     Calendar parse(std::string text) {
         auto lines = preprocess(text);
         fix_escapes(lines);
@@ -156,5 +154,4 @@ namespace usos_rpc::icalendar {
         auto timezone = get_property(lines, "X-WR-TIMEZONE");
         return Calendar(calname, prodid, timezone, events);
     }
-
 }

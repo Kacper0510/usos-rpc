@@ -1,20 +1,23 @@
 /// @file
 /// @brief iCalendar file structure representation.
 
-#pragma once
+module;
 
-#include <format>
 #include <chrono>
+#include <format>
 #include <optional>
 #include <set>
 #include <string>
 
-#include "event.hpp"
+export module usos_rpc.icalendar.calendar;
+
+import usos_rpc.icalendar.event;
+import usos_rpc.logging;
 
 namespace usos_rpc::icalendar {
 
     /// @brief Represents a calendar/timetable containing events, parsed from iCalendar format.
-    class Calendar {
+    export class Calendar {
         /// @brief Calendar name.
         std::string _name;
         /// @brief Product identifier of the software that generated this calendar file.
@@ -92,7 +95,7 @@ namespace usos_rpc::icalendar {
 
 namespace std {
 
-    template <>
+    export template <>
     struct formatter<usos_rpc::icalendar::Calendar> {
         constexpr auto parse(format_parse_context& ctx) {
             auto it = ctx.begin();

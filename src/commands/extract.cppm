@@ -1,14 +1,16 @@
 /// @file
 /// @brief Command line arguments extraction helper.
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "../utilities.hpp"
+export module usos_rpc.commands.extract;
+
+import usos_rpc.utilities;
 
 namespace usos_rpc::commands {
 
@@ -16,7 +18,7 @@ namespace usos_rpc::commands {
     /// @param argc number of command line arguments
     /// @param argv command line arguments
     /// @return vector of command line arguments in reverse order
-    [[nodiscard]]
+    export [[nodiscard]]
     std::vector<std::string> create_arguments_vector(const int argc, const char* argv[]) {
         std::vector<std::string> args(argv + 1, argv + argc);
         std::reverse(args.begin(), args.end());
@@ -29,7 +31,7 @@ namespace usos_rpc::commands {
     /// @param name command name
     /// @param alias optional command alias
     /// @return true if the command was detected, false otherwise
-    bool check_command(
+    export bool check_command(
         std::vector<std::string>& args, const char* name, const std::optional<const char*> alias = std::nullopt
     ) {
         if (args.empty()) {

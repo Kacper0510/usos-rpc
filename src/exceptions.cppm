@@ -1,17 +1,20 @@
 /// @file
 /// @brief Exception handling for usos-rpc.
 
-#pragma once
+module;
 
 #include <exception>
+#include <format>
 #include <string>
 #include <string_view>
 
-#include "logging.hpp"
+export module usos_rpc.exceptions;
+
+import usos_rpc.logging;
 
 namespace usos_rpc {
     /// @brief Represents the type of an exception.
-    enum class ExceptionType {
+    export enum class ExceptionType {
         /// @brief Indicates filesystem error.
         IO,
         /// @brief Indicates libcurl/networking error.
@@ -61,8 +64,8 @@ namespace usos_rpc {
 
 namespace std {
 
-    template <>
-    struct formatter<usos_rpc::ExceptionType> : formatter<string_view> {
+    export template <>
+    struct formatter<usos_rpc::ExceptionType>: formatter<string_view> {
         auto format(usos_rpc::ExceptionType type, format_context& ctx) const {
             return formatter<string_view>::format(usos_rpc::to_string_view(type), ctx);
         }
@@ -74,7 +77,7 @@ namespace usos_rpc {
 
     /// @brief Exception class for usos-rpc.
     /// All constructors log thrown exception to stderr.
-    class Exception: public std::exception {
+    export class Exception: public std::exception {
         /// @brief Explains what happened.
         std::string _message;
         /// @brief Contains type of the exception.
@@ -101,8 +104,9 @@ namespace usos_rpc {
         /// @param fmt_str format string with curly braces
         /// @param ...args arguments to interpolate
         template <typename... T>
-        Exception(ExceptionType type, std::format_string<T...> fmt_str, T&&... args) : _type(type),
-            _message(std::format(fmt_str, std::forward<T>(args)...)) {
+        Exception(ExceptionType type, std::format_string<T...> fmt_str, T&&... args):
+        _type(type),
+        _message(std::format(fmt_str, std::forward<T>(args)...)) {
             eprint(TextStyle::WARNING, "Warning - {}: {}\n", _type, _message);
         }
 
@@ -121,7 +125,7 @@ namespace usos_rpc {
 
 namespace std {
 
-    template <>
+    export template <>
     struct formatter<usos_rpc::Exception> {
         constexpr auto parse(format_parse_context& ctx) {
             auto it = ctx.begin();

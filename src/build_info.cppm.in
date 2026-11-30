@@ -1,19 +1,21 @@
 /// @file
 /// @brief CMake build info template for automatic variable data insertion.
 
-#pragma once
+module;
 
 #include <array>
-#include <unordered_map>
-#include <string>
 #include <format>
-
-#include "utilities.hpp"
+#include <string>
+#include <unordered_map>
 
 #include "battery/embed.hpp"
 #include "curl/curl.h"
 
-namespace usos_rpc {
+export module usos_rpc.build_info;
+
+import usos_rpc.utilities;
+
+export namespace usos_rpc {
 
     /// @brief Contains semantic version number of this app.
     constexpr const char* VERSION = "@usos-rpc_VERSION@";

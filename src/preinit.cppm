@@ -1,19 +1,21 @@
 /// @file
 /// @brief Pre-initialization functions for config directory and Windows console.
 
-#pragma once
+module;
 
 #include <filesystem>
 #include <memory>
 
-#include "build_info.hpp"
-#include "exceptions.hpp"
-#include "files.hpp"
-#include "logging.hpp"
-
 #ifdef _WIN32
     #include <windows.h>
 #endif
+
+export module usos_rpc.preinit;
+
+import usos_rpc.build_info;
+import usos_rpc.exceptions;
+import usos_rpc.files;
+import usos_rpc.logging;
 
 namespace usos_rpc {
 
@@ -21,7 +23,7 @@ namespace usos_rpc {
     #ifdef _WIN32
     
         /// @brief Windows console encoding and ANSI codes setup class. No-op on other platforms.
-        class WindowsConsole {
+        export class WindowsConsole {
             /// @brief Contains previous standard output console mode.
             DWORD _console_mode_stdout = 0;
             /// @brief Contains previous standard output console mode.
@@ -124,7 +126,7 @@ namespace usos_rpc {
     #else
         
         /// @brief Windows console encoding and ANSI codes setup class. No-op on other platforms.
-        class WindowsConsole {
+        export class WindowsConsole {
         public:
             /// @brief Enables all features.
             static void enable_features() {}
@@ -151,7 +153,7 @@ namespace usos_rpc {
     /// @brief Initializes config directory and logging.
     /// On Windows also initializes 'date' library.
     /// @throws usos_rpc::Exception when file operations fail.
-    void initialize_config() {  // clang-format off
+    export void initialize_config() {  // clang-format off
         try {
             assert_files();
         } catch (const std::filesystem::filesystem_error& err) {

@@ -13,26 +13,38 @@ module;
 
 export module usos_rpc.logging;
 
+/// @brief Regular expression for stripping ANSI color codes.
+const std::regex ANSI_COLOR_CODES(R"(\x1b\[[0-9;]*m)");
+
 namespace usos_rpc {
+
+    /// @brief File to log all console output to, or a null pointer.
+    export std::unique_ptr<std::ofstream> log_file = nullptr;
 
     /// @brief Returns true if the output of this program should be colored.
     /// @return true if NO_COLOR environment variable is not set
     [[nodiscard]]
     bool should_show_colored_output() {
-        return true; // TODO
-    }
-
-    /// @brief Initializes log file (service.log).
-    /// @throws usos_rpc::Exception when file stream creation fails
-    export void initialize_logging() {
-        // TODO
+        static const char* no_color = std::getenv("NO_COLOR");
+        return no_color == nullptr || no_color[0] == '\0';
     }
 
     /// @brief Prints string to the selected stream and optionally writes it to the log file.
     /// @param stream selected output stream
     /// @param to_print string to print
     void log(std::ostream& stream, const std::string& to_print) {
-        // TODO
+        const auto stripped = std::regex_replace(to_print, ANSI_COLOR_CODES, "");
+
+        if (should_show_colored_output()) {
+            stream << to_print;
+        } else {
+            stream << stripped;
+        }
+
+        if (log_file) {
+            *log_file << stripped;
+            log_file->flush();
+        }
     }
 
     export enum class TextStyle {
@@ -121,7 +133,7 @@ namespace usos_rpc {
 
 namespace std {
 
-    export template <typename T>
+    template <typename T>
     struct formatter<usos_rpc::ResetStyle<T>> {
         using Inner = remove_cvref_t<T>;
         formatter<Inner> inner_formatter;

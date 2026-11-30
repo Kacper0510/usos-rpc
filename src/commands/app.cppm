@@ -95,7 +95,9 @@ void update_presence(std::chrono::time_point<std::chrono::system_clock>& next, u
                 auto until_start = event->start(config.calendar().time_zone()).get_sys_time() - now;
                 next += min_duration(config.idle_refresh_rate(), until_start + DESYNC_DELAY);
                 if (until_start < std::chrono::days(1)) {
-                    lprint("Next event in {:%H:%M:%S}\n", until_start);
+                    lprint(
+                        "Next event in {:%H:%M:%S}\n", std::chrono::duration_cast<std::chrono::seconds>(until_start)
+                    );
                 } else {
                     auto plural = until_start >= std::chrono::days(2) ? "s" : "";
                     lprint("Next event in {:%j} day{}\n", until_start, plural);

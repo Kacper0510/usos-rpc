@@ -18,6 +18,9 @@ set(CMAKE_COLOR_DIAGNOSTICS ON)
 # For VS Code
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Some dependencies use old CMake version
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+
 #[==============================[
   Main executable
 ]==============================]#

@@ -10,7 +10,7 @@ import usos_rpc.commands.extract;
 import usos_rpc.commands.info;
 import usos_rpc.exceptions;
 import usos_rpc.logging;
-import usos_rpc.preinit;
+import usos_rpc.init;
 import usos_rpc.utilities;
 
 #ifdef _WIN32  // clang-format off
@@ -35,6 +35,9 @@ void choose_command(std::vector<std::string>& args) {  // clang-format off
         return;
     }
 
+    initialize_config();
+    initialize_logging();
+
     #ifdef _WIN32  
         if (commands::check_command(args, "install")) {
             commands::install();
@@ -57,7 +60,6 @@ void choose_command(std::vector<std::string>& args) {  // clang-format off
         }
     #endif
 
-    initialize_config();
     commands::run_app();
 }  // clang-format on
 

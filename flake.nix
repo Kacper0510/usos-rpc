@@ -12,7 +12,7 @@
         owner = "batterycenter";
         repo = "embed";
         rev = "v1.2.19";
-        hash = "sha256-P5DuCD3C8NCfPJn+n4xFD6bTT4oxafPq9IuRc6deM3Q=";
+        hash = "sha256-yCLADGd8VITzIWr3aEt+jrzUDAKTk3YljNOuToK1zio=";
       };
 
       discord-rpc-src = pkgs.applyPatches {
@@ -35,6 +35,7 @@
           curlMinimal,
           tomlplusplus,
           rapidjson,
+          llvmPackages,
         }:
         stdenv.mkDerivation {
           pname = "usos-rpc";
@@ -52,7 +53,8 @@
             cmake
             ninja
             pkg-config
-          ];
+          ]
+          ++ lib.optional stdenv.cc.isClang llvmPackages.clang-tools; # Without this, modules fail
           buildInputs = [
             curlMinimal
             tomlplusplus
@@ -82,6 +84,7 @@
         usos-rpc-gcc = pkgs.callPackage usos-rpc { };
         usos-rpc-llvm = pkgs.callPackage usos-rpc {
           inherit (llvm-compiler) stdenv;
+          llvmPackages = llvm-compiler;
         };
         default = self.packages.${system}.usos-rpc-llvm;
       };

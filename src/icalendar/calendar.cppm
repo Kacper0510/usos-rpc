@@ -95,7 +95,7 @@ namespace usos_rpc::icalendar {
 
 namespace std {
 
-    export template <>
+    template <>
     struct formatter<usos_rpc::icalendar::Calendar> {
         constexpr auto parse(format_parse_context& ctx) {
             auto it = ctx.begin();

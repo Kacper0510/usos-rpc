@@ -64,7 +64,7 @@ namespace usos_rpc {
 
 namespace std {
 
-    export template <>
+    template <>
     struct formatter<usos_rpc::ExceptionType>: formatter<string_view> {
         auto format(usos_rpc::ExceptionType type, format_context& ctx) const {
             return formatter<string_view>::format(usos_rpc::to_string_view(type), ctx);
@@ -125,7 +125,7 @@ namespace usos_rpc {
 
 namespace std {
 
-    export template <>
+    template <>
     struct formatter<usos_rpc::Exception> {
         constexpr auto parse(format_parse_context& ctx) {
             auto it = ctx.begin();

@@ -10,7 +10,7 @@ module;
     #include <windows.h>
 #endif
 
-export module usos_rpc.preinit;
+export module usos_rpc.init;
 
 import usos_rpc.build_info;
 import usos_rpc.exceptions;
@@ -137,28 +137,37 @@ namespace usos_rpc {
     #endif
     // clang-format on
 
-    /// @brief Asserts that all necessary files exist in the config folder.
-    /// Otherwise, it creates the files from cache embedded in the executable.
-    void assert_files() {
-        auto config_dir = *get_config_directory();
-        for (const auto& [name, data] : EMBEDDED_FILES) {
-            auto file = config_dir / name;
-            if (!std::filesystem::exists(file)) {
-                std::filesystem::create_directories(file.parent_path());
-                write_file(file.string(), data);
-            }
+    /// @brief Initializes log file (service.log).
+    /// @throws usos_rpc::Exception when file stream creation fails
+    export void initialize_logging() {
+        if (log_file) {
+            return;
         }
+
+        auto path = *get_config_directory() / "service.log";
+        auto stream = std::ofstream(path, std::ios::binary);
+        if (!stream) {
+            throw Exception(ExceptionType::IO, "Failed to initialize log file ({})!", path.string());
+        }
+        log_file = std::make_unique<std::ofstream>(std::move(stream));
     }
 
-    /// @brief Initializes config directory and logging.
-    /// On Windows also initializes 'date' library.
+    /// @brief Initializes config directory.
+    /// Asserts that all necessary files exist in the config folder.
+    /// Otherwise, it creates the files from cache embedded in the executable.
     /// @throws usos_rpc::Exception when file operations fail.
-    export void initialize_config() {  // clang-format off
+    export void initialize_config() {
         try {
-            assert_files();
+            auto config_dir = *get_config_directory();
+            for (const auto& [name, data] : EMBEDDED_FILES) {
+                auto file = config_dir / name;
+                if (!std::filesystem::exists(file)) {
+                    std::filesystem::create_directories(file.parent_path());
+                    write_file(file.string(), data);
+                }
+            }
         } catch (const std::filesystem::filesystem_error& err) {
             throw Exception(ExceptionType::IO, err.code().message());
         }
-        initialize_logging();
-    }  // clang-format on
+    }
 }

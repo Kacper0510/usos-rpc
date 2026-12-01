@@ -4,6 +4,7 @@
 module;
 
 #include <algorithm>
+#include <chrono>
 #include <optional>
 #include <regex>
 #include <set>

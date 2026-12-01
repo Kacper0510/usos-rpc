@@ -19,9 +19,11 @@ jobs:
           - os: windows-2025
             c_compiler: cl
             cpp_compiler: cl
+            params: ""
           - os: ubuntu-26.04
             c_compiler: clang-22
             cpp_compiler: clang++-22
+            params: "-G Ninja"
         exclude:
           - os: windows-2025
             c_compiler: clang-22
@@ -40,7 +42,8 @@ jobs:
 
     - name: Configure CMake
       run: >
-        cmake -B ${{ steps.strings.outputs.build-output-dir }}
+        cmake ${{ matrix.params }}
+        -B ${{ steps.strings.outputs.build-output-dir }}
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}

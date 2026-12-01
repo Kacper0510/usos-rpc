@@ -19,7 +19,13 @@ namespace usos_rpc::commands {
 
     /// @brief Prints the version of the program.
     export void version() {
-        lprint("USOS Discord Rich Presence {}\n{}\nhttps://{}\n\nDependencies:\n", FULL_VERSION, COPYRIGHT, GITHUB_URL);
+        lprint(
+            "USOS Discord Rich Presence {}\n{}\nhttps://{}\n\nBuilt with: {}\nDependencies:\n",
+            FULL_VERSION,
+            COPYRIGHT,
+            GITHUB_URL,
+            COMPILER
+        );
         std::for_each(DEPENDENCIES.begin(), DEPENDENCIES.end(), [](const auto& dep) {
             lprint(" - {}\n", dep);
         });

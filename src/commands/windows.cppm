@@ -13,6 +13,7 @@ export module usos_rpc.commands.windows;
 
 import usos_rpc.exceptions;
 import usos_rpc.files;
+import usos_rpc.logging;
 
 /// @brief Autostart registry key.
 constexpr const wchar_t* AUTOSTART_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";

@@ -32,6 +32,9 @@ export namespace usos_rpc {
     /// @brief Contains auto-generated user agent name.
     constexpr const char* USER_AGENT = "usos-rpc/@usos-rpc_FULL_VERSION@ (@usos-rpc_HOMEPAGE_URL@)";
 
+    /// @brief Contains combined compiler name and version.
+    constexpr const char* COMPILER = "@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@";
+
     /// @brief Contains an array of dependencies and their versions.
     const auto DEPENDENCIES = make_array<std::string>(
         // @usos-rpc_DEPENDENCIES@

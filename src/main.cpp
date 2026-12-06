@@ -1,7 +1,9 @@
 /// @file
 /// @brief Entry point of the program.
 
+#include <chrono>
 #include <exception>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,16 +23,19 @@ import usos_rpc.utilities;
 
 /// @brief De facto true main function. Chooses appropriate action based on given command, if any.
 /// @param args reversed command line argument list
-void choose_command(std::vector<std::string>& args) {  // clang-format off
+void choose_command(
+    usos_rpc::commands::Command command, std::optional<std::chrono::system_clock::time_point> maybe_now
+) {  // clang-format off
     using namespace usos_rpc;
+    using enum commands::Command;
 
-    if (commands::check_command(args, "version")) {
+    if (command == VERSION) {
         commands::version();
         return;
-    } else if (commands::check_command(args, "config")) {
+    } else if (command == CONFIG) {
         commands::config();
         return;
-    } else if (commands::check_command(args, "help", "?")) {
+    } else if (command == HELP) {
         commands::help();
         return;
     }
@@ -39,28 +44,38 @@ void choose_command(std::vector<std::string>& args) {  // clang-format off
     initialize_logging();
 
     #ifdef _WIN32  
-        if (commands::check_command(args, "install")) {
+        if (command == INSTALL) {
             commands::install();
             return;
-        } else if (commands::check_command(args, "uninstall")) {
+        } else if (command == UNINSTALL) {
             commands::uninstall();
             return;
-        } else if (commands::check_command(args, "background")) {
+        } else if (command == BACKGROUND) {
             WindowsConsole::hide_permanently();
         }
     #else
-        if (using_systemd()) {
-            if (commands::check_command(args, "install")) {
+        if (command == INSTALL) {
+            if (using_systemd()) {
                 commands::install();
                 return;
-            } else if (commands::check_command(args, "uninstall")) {
+            } else {
+                throw Exception(ExceptionType::SYSTEMD, "systemd is not available on this system!");
+            }
+        } else if (command == UNINSTALL) {
+            if (using_systemd()) {
                 commands::uninstall();
                 return;
+            } else {
+                throw Exception(ExceptionType::SYSTEMD, "systemd is not available on this system!");
             }
         }
     #endif
 
-    commands::run_app();
+    if (maybe_now.has_value()) {
+        auto zoned = std::chrono::zoned_time { std::chrono::current_zone(), *maybe_now };
+        lprint("Simulating provided time: {:%Y-%m-%d %H:%M}\n", zoned);
+    }
+    commands::run_app(maybe_now);
 }  // clang-format on
 
 /// @brief Entry point of the program.
@@ -70,8 +85,8 @@ void choose_command(std::vector<std::string>& args) {  // clang-format off
 int main(const int argc, const char* argv[]) {
     try {
         usos_rpc::WindowsConsole::enable_features();
-        auto args = usos_rpc::commands::create_arguments_vector(argc, argv);
-        choose_command(args);
+        auto [command, maybe_now] = usos_rpc::commands::parse_command_line_arguments(argc, argv);
+        choose_command(command, maybe_now);
     } catch (const usos_rpc::Exception& e) {
         usos_rpc::eprint(usos_rpc::TextStyle::FATAL_ERROR, "Fatal error - {}\n", e);
         return 1;

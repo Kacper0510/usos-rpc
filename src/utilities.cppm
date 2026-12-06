@@ -3,7 +3,6 @@
 
 module;
 
-#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <filesystem>
@@ -57,29 +56,24 @@ namespace usos_rpc {
         return input.substr(start, end - start);
     }
 
-    /// @brief Checks if a container contains a value.
-    /// @tparam T container type
-    /// @tparam V value type
-    /// @param container container to check
-    /// @param value value to match
-    /// @return true if the value is in the container
-    template <typename T, typename V>
+    /// @brief Joins a range into a single string with a delimiter.
+    /// @param input range of formattable objects to join
+    /// @param delimiter character to insert between each element
+    /// @return joined string
+    export template <std::ranges::input_range R>
+    requires std::formattable<std::ranges::range_reference_t<R>, char>
     [[nodiscard]]
-    bool contains(const T& container, const V& value) {
-        return std::find(container.begin(), container.end(), value) != container.end();
-    }
-
-    /// @brief Creates a standard library array from a list of values without specifying size.
-    /// @see https://gist.github.com/klmr/2775736
-    /// @tparam ...T types of values
-    /// @param ...values values to put in the array
-    /// @return std::array of values
-    export template <typename... T>
-    [[nodiscard]]
-    constexpr std::array<typename std::decay<typename std::common_type<T...>::type>::type, sizeof...(T)> make_array(
-        T&&... values
-    ) {
-        return { std::forward<T>(values)... };
+    std::string join(R&& input, char delimiter) {
+        std::string joined;
+        bool first = true;
+        for (auto&& e : input) {
+            if (!first) {
+                joined.push_back(delimiter);
+            }
+            first = false;
+            std::format_to(std::back_inserter(joined), "{}", std::forward<decltype(e)>(e));
+        }
+        return joined;
     }
 
     /// @brief Returns the minimal value out of two chrono durations.

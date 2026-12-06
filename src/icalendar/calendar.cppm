@@ -13,6 +13,7 @@ export module usos_rpc.icalendar.calendar;
 
 import usos_rpc.icalendar.event;
 import usos_rpc.logging;
+import usos_rpc.utilities;
 
 namespace usos_rpc::icalendar {
 
@@ -47,8 +48,7 @@ namespace usos_rpc::icalendar {
         /// @brief Returns an iterator to the current/upcoming event, or nullopt if none were found.
         /// In order to do that, additionally deletes events from the past from the list of events.
         /// @return pointer (iterator) to the next event or nullopt
-        std::optional<std::set<Event>::iterator> next_event() {
-            auto now = std::chrono::system_clock::now();
+        std::optional<std::set<Event>::iterator> next_event(const std::chrono::system_clock::time_point& now) {
             auto it = _events.begin();
             while (it != _events.end()) {
                 if (it->end(_time_zone).get_sys_time() < now) {
@@ -105,17 +105,9 @@ namespace std {
             return it;
         }
 
-        auto format(const usos_rpc::icalendar::Calendar& event, format_context& ctx) const {
-            string joined_events;
-            bool first = true;
-            for (const auto& ev : event._events) {
-                if (!first) {
-                    joined_events.push_back('\n');
-                }
-                first = false;
-                std::format_to(back_inserter(joined_events), "{}", ev);
-            }
-
+        template <typename FormatContext>
+        auto format(const usos_rpc::icalendar::Calendar& event, FormatContext& ctx) const {
+            string joined_events = usos_rpc::join(event._events, '\n');
             return std::format_to(
                 ctx.out(),
                 "{}\nProduct ID: {}\nTime zone: {}\nEvents:\n\n{}",

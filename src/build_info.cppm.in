@@ -13,8 +13,6 @@ module;
 
 export module usos_rpc.build_info;
 
-import usos_rpc.utilities;
-
 export namespace usos_rpc {
 
     /// @brief Contains semantic version number of this app.
@@ -35,11 +33,13 @@ export namespace usos_rpc {
     /// @brief Contains combined compiler name and version.
     constexpr const char* COMPILER = "@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@";
 
+    // clang-format off
     /// @brief Contains an array of dependencies and their versions.
-    const auto DEPENDENCIES = make_array<std::string>(
+    const auto DEPENDENCIES = std::to_array<std::string>({
         // @usos-rpc_DEPENDENCIES@
         std::format("libcurl v{}", curl_version_info(CURLVERSION_NOW)->version)
-    );
+    });
+    // clang-format on
 
     /// @brief Contains a map of file names embedded in the source file and their content.
     const std::unordered_map<std::string, const char*> EMBEDDED_FILES {

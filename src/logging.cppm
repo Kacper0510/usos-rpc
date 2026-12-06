@@ -142,7 +142,8 @@ namespace std {
             return inner_formatter.parse(ctx);
         }
 
-        auto format(const usos_rpc::ResetStyle<T>& wrapper, format_context& ctx) const {
+        template <typename FormatContext>
+        auto format(const usos_rpc::ResetStyle<T>& wrapper, FormatContext& ctx) const {
             inner_formatter.format(wrapper.value, ctx);
             return format_to(ctx.out(), "{}", usos_rpc::to_ansi_escape(wrapper.style));
         }

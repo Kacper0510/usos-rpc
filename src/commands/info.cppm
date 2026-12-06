@@ -26,7 +26,7 @@ namespace usos_rpc::commands {
             GITHUB_URL,
             COMPILER
         );
-        std::for_each(DEPENDENCIES.begin(), DEPENDENCIES.end(), [](const auto& dep) {
+        std::ranges::for_each(DEPENDENCIES, [](const auto& dep) {
             lprint(" - {}\n", dep);
         });
     }

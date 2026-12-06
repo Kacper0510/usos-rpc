@@ -135,7 +135,8 @@ namespace std {
             return it;
         }
 
-        auto format(const usos_rpc::Exception& e, format_context& ctx) const {
+        template <typename FormatContext>
+        auto format(const usos_rpc::Exception& e, FormatContext& ctx) const {
             return format_to(ctx.out(), "{}: {}", e._type, e._message);
         }
     };

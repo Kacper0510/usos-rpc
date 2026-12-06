@@ -238,7 +238,8 @@ namespace std {
             return it;
         }
 
-        auto format(const usos_rpc::icalendar::Event& event, format_context& ctx) const {
+        template <typename FormatContext>
+        auto format(const usos_rpc::icalendar::Event& event, FormatContext& ctx) const {
             auto start = std::format("{:%Y-%m-%d %H:%M}", event._start);
             auto end = std::format("{:%H:%M}", event._end);
 

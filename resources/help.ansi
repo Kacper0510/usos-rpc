@@ -1,11 +1,16 @@
 [93mUSOS Discord Rich Presence {}[0m
 Links your USOS timetable to Discord as an activity.
 
-[92mUsage:[0m [93m{}[0m [96m[command][0m
+[92mUsage:[0m [93m{}[0m [96m[command] [datetime][0m
 
 If no command has been specified, the program runs in "service mode", i.e.
 does not ever stop unless terminated manually and continuously sends relevant
 Rich Presence information to Discord, according to the configuration file.
+
+When datetime is specified, the program simulates the provided time instead of
+using the current system time. The format should be ISO 8601 or similar but
+without timezone information, e.g. "2026-01-01 12:00" or "2024-01-01T12:00:00".
+Date or time can be omitted, in which case the current date or time is used.
 
 [92mAvailable commands (can also be run with the preceding hyphens):[0m
     [96mh, ?, help[0m          Shows this help message.

@@ -4,7 +4,7 @@
 module;
 
 #include <algorithm>
-#include <chrono>
+#include <chrono>  // IWYU pragma: keep - necessary for MSVC
 #include <optional>
 #include <regex>
 #include <set>
@@ -52,7 +52,7 @@ const std::regex COMMA(R"(\\,)");
 /// @brief Fixes escaped characters in the iCalendar text.
 /// @param lines vector of properties
 void fix_escapes(std::vector<std::string>& lines) {
-    std::for_each(lines.begin(), lines.end(), [](std::string& line) {
+    std::ranges::for_each(lines, [](std::string& line) {
         line = std::regex_replace(line, NEWLINE, "\n");
         line = std::regex_replace(line, COMMA, ",");
     });
@@ -69,7 +69,7 @@ using lines_iterator = std::vector<std::string>::const_iterator;
 std::optional<std::string> get_optional_property(
     const lines_iterator& begin, const lines_iterator& end, const std::string& name
 ) {
-    auto iter = std::find_if(begin, end, [&name](const std::string& line) {
+    auto iter = std::ranges::find_if(begin, end, [&name](const std::string& line) {
         return line.starts_with(name);
     });
     if (iter == end) {

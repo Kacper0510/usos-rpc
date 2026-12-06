@@ -8,6 +8,8 @@ module;
 #include <fstream>
 #include <memory>
 
+#include "boost/dll/runtime_symbol_info.hpp"
+
 #ifdef _WIN32
     #include <shlobj.h>
     #include <windows.h>
@@ -89,19 +91,10 @@ namespace usos_rpc {
     }
 
     /// @brief Retrieves current executable file path.
-    /// @see https://stackoverflow.com/a/55579815/23240713
     /// @return executable path
-    export std::filesystem::path get_executable_path() {  // clang-format off
-        #ifdef _WIN32
-            wchar_t path[MAX_PATH] = { 0 };
-            GetModuleFileNameW(nullptr, path, MAX_PATH);
-            return path;
-        #else
-            char result[PATH_MAX];
-            ssize_t count = readlink("/proc/self/exe", result, PATH_MAX);
-            return std::string(result, (count > 0) ? count : 0);
-        #endif
-    }  // clang-format on
+    export std::filesystem::path get_executable_path() {
+        return boost::dll::program_location();
+    }
 
     /// @brief Reads file contents.
     /// @param path file path to read

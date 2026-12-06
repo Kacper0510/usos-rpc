@@ -118,6 +118,7 @@ FetchContent_Declare(
   CURL
   GIT_REPOSITORY "https://github.com/curl/curl.git"
   GIT_TAG ${curl_version}
+  GIT_SHALLOW TRUE
   SYSTEM
   FIND_PACKAGE_ARGS
 )
@@ -128,6 +129,31 @@ if(CURL_FOUND)
   message("[usos-rpc] Using system-provided 'libcurl'")
 else()
   message("[usos-rpc] Completed fetching 'libcurl'")
+endif()
+
+
+#[===[ Boost ]===]#
+# Boost C++ libraries (header-only).
+set(boost_version 1.92.0)
+
+set(BOOST_INCLUDE_LIBRARIES dll interprocess)
+
+FetchContent_Declare(
+  Boost
+  URL "https://github.com/boostorg/boost/releases/download/boost-${boost_version}/boost-${boost_version}-cmake.tar.xz"
+  URL_HASH SHA256=9bed76128d4e46755dbe818487788c6fceb6f72b378f4daa49b7e1e600d9088d
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  SYSTEM
+  FIND_PACKAGE_ARGS
+)
+FetchContent_MakeAvailable(Boost)
+target_link_libraries(usos-rpc Boost::headers)
+target_compile_definitions(usos-rpc PRIVATE BOOST_DLL_USE_STD_FS)  # Use std::filesystem instead of Boost.Filesystem
+
+if(Boost_FOUND)
+  message("[usos-rpc] Using system-provided 'Boost'")
+else()
+  message("[usos-rpc] Completed fetching 'Boost'")
 endif()
 
 
@@ -142,6 +168,7 @@ FetchContent_Declare(
   discord-rpc
   GIT_REPOSITORY "https://github.com/discord/discord-rpc.git"
   GIT_TAG ${discord_rpc_version}
+  GIT_SHALLOW TRUE
   PATCH_COMMAND ${GIT_EXECUTABLE} apply ${PROJECT_SOURCE_DIR}/discord-rpc.patch
   UPDATE_DISCONNECTED ON
   SYSTEM
@@ -163,6 +190,7 @@ FetchContent_Declare(
   tomlplusplus
   GIT_REPOSITORY "https://github.com/marzer/tomlplusplus.git"
   GIT_TAG ${tomlplusplus_version}
+  GIT_SHALLOW TRUE
   SYSTEM
   FIND_PACKAGE_ARGS
 )
@@ -188,6 +216,7 @@ FetchContent_Declare(
   battery-embed
   GIT_REPOSITORY "https://github.com/batterycenter/embed.git"
   GIT_TAG ${battery_embed_version}
+  GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(battery-embed)
 string(APPEND usos-rpc_DEPENDENCIES "\"battery-embed ${battery_embed_version}\",\n")

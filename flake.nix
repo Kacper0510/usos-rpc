@@ -33,6 +33,7 @@
           ninja,
           pkg-config,
           curlMinimal,
+          boost192,
           tomlplusplus,
           rapidjson,
           llvmPackages,
@@ -57,6 +58,7 @@
           ++ lib.optional stdenv.cc.isClang llvmPackages.clang-tools; # Without this, modules fail
           buildInputs = [
             curlMinimal
+            boost192
             tomlplusplus
             rapidjson
           ];

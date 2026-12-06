@@ -9,6 +9,7 @@ module;
 #include <unordered_map>
 
 #include "battery/embed.hpp"
+#include "boost/version.hpp"
 #include "curl/curl.h"
 
 export module usos_rpc.build_info;
@@ -37,7 +38,8 @@ export namespace usos_rpc {
     /// @brief Contains an array of dependencies and their versions.
     const auto DEPENDENCIES = std::to_array<std::string>({
         // @usos-rpc_DEPENDENCIES@
-        std::format("libcurl v{}", curl_version_info(CURLVERSION_NOW)->version)
+        std::format("libcurl v{}", curl_version_info(CURLVERSION_NOW)->version),
+        std::format("Boost v{}.{}.{}", BOOST_VERSION / 100000, BOOST_VERSION / 100 % 1000, BOOST_VERSION % 100),
     });
     // clang-format on
 

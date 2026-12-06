@@ -137,6 +137,7 @@ endif()
 set(boost_version 1.92.0)
 
 set(BOOST_INCLUDE_LIBRARIES dll interprocess)
+set(BOOST_DLL_USE_STD_FS ON)  # Use std::filesystem instead of Boost.Filesystem
 
 FetchContent_Declare(
   Boost
@@ -144,11 +145,11 @@ FetchContent_Declare(
   URL_HASH SHA256=9bed76128d4e46755dbe818487788c6fceb6f72b378f4daa49b7e1e600d9088d
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
   SYSTEM
-  FIND_PACKAGE_ARGS
+  FIND_PACKAGE_ARGS COMPONENTS dll interprocess
 )
 FetchContent_MakeAvailable(Boost)
-target_link_libraries(usos-rpc Boost::headers)
-target_compile_definitions(usos-rpc PRIVATE BOOST_DLL_USE_STD_FS)  # Use std::filesystem instead of Boost.Filesystem
+target_link_libraries(usos-rpc Boost::headers Boost::dll Boost::interprocess)
+target_compile_definitions(usos-rpc PRIVATE BOOST_DLL_USE_STD_FS)  # Fallback definition
 
 if(Boost_FOUND)
   message("[usos-rpc] Using system-provided 'Boost'")

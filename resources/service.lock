@@ -1,0 +1,2 @@
+This file is used to prevent multiple instances running at the same time.
+If you remove it, bad things may happen.

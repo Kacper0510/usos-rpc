@@ -31,6 +31,8 @@ namespace usos_rpc {
         REGISTRY,
         /// @brief Indicates systemd command error.
         SYSTEMD,
+        /// @brief Indicates IPC error.
+        IPC,
     };
 
     /// @brief Exception type formatting function for std::format.
@@ -55,6 +57,8 @@ namespace usos_rpc {
                 return "registry";
             case SYSTEMD:
                 return "systemd command";
+            case IPC:
+                return "IPC";
             default:
                 return "unknown";
         }

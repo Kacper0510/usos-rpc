@@ -4,15 +4,15 @@
 #include <chrono>
 #include <exception>
 #include <optional>
-#include <string>
-#include <vector>
 
 import usos_rpc.commands.app;
+import usos_rpc.commands.ipc;
 import usos_rpc.commands.extract;
 import usos_rpc.commands.info;
 import usos_rpc.exceptions;
 import usos_rpc.logging;
 import usos_rpc.init;
+import usos_rpc.reload;
 import usos_rpc.utilities;
 
 #ifdef _WIN32  // clang-format off
@@ -37,6 +37,9 @@ void choose_command(
         return;
     } else if (command == HELP) {
         commands::help();
+        return;
+    } else if (command == RELOAD) {
+        commands::reload();
         return;
     }
 
@@ -97,5 +100,6 @@ int main(const int argc, const char* argv[]) {
         usos_rpc::eprint(usos_rpc::TextStyle::FATAL_ERROR, "Unknown fatal error!\n");
         return 1;
     }
+    usos_rpc::clean_up_ipc_resources();
     return 0;
 }

@@ -16,6 +16,7 @@ import usos_rpc.config;
 import usos_rpc.exceptions;
 import usos_rpc.files;
 import usos_rpc.logging;
+import usos_rpc.reload;
 import usos_rpc.utilities;
 import usos_rpc.build_info;
 
@@ -134,31 +135,49 @@ namespace usos_rpc::commands {
 
     /// @brief Runs the default action of the executable - "service mode".
     export void run_app(std::optional<std::chrono::system_clock::time_point> maybe_now) {
+        try {
+            if (!check_first_instance()) {
+                eprint(TextStyle::FATAL_ERROR, "Another instance is already running. Exiting...\n");
+                return;
+            }
+            initialize_reload_semaphore();
+        } catch (const Exception&) {}  // Ignore exceptions if we fail - just show them as warnings.
+
         lprint(TextStyle::OTHER, "USOS Discord Rich Presence {}\n", VERSION);
 
-        lprint("Reading configuration file (in {})...\n", get_config_directory()->string());
-        auto config = read_config();
-        lprint(TextStyle::SUCCESS, "Configuration file has been read successfully!\n");
+        bool reload = true;
+        while (reload) {
+            reload = false;
 
-        std::signal(SIGINT, ctrl_c_signal_handler);
-        std::signal(SIGTERM, ctrl_c_signal_handler);
-        Discord_Initialize(config.discord_app_id().c_str(), &handlers, false, nullptr);
+            lprint("Reading configuration file (in {})...\n", get_config_directory()->string());
+            auto config = read_config();
+            lprint(TextStyle::SUCCESS, "Configuration file has been read successfully!\n");
 
-        // Delay between Discord updates/callbacks to lessen the CPU load.
-        constexpr std::chrono::milliseconds CALLBACK_DELAY(250);
+            std::signal(SIGINT, ctrl_c_signal_handler);
+            std::signal(SIGTERM, ctrl_c_signal_handler);
+            Discord_Initialize(config.discord_app_id().c_str(), &handlers, false, nullptr);
 
-        try {
-            auto next_update = maybe_now.value_or(std::chrono::system_clock::now());
-            while (!ctrl_c_detected) {
-                std::this_thread::sleep_for(CALLBACK_DELAY);
-                update_presence(next_update, config, maybe_now);
+            // Delay between Discord updates/callbacks to lessen the CPU load.
+            constexpr std::chrono::milliseconds CALLBACK_DELAY(250);
+
+            try {
+                auto next_update = maybe_now.value_or(std::chrono::system_clock::now());
+                while (!ctrl_c_detected) {
+                    std::this_thread::sleep_for(CALLBACK_DELAY);
+                    if (check_reload_signal()) {
+                        lprint(TextStyle::OTHER, "Reload signal received.\n");
+                        reload = true;
+                        break;
+                    }
+                    update_presence(next_update, config, maybe_now);
+                }
+            } catch (...) {
+                Discord_Shutdown();
+                throw;
             }
-        } catch (...) {
             Discord_Shutdown();
-            throw;
+            lprint(TextStyle::SUCCESS, "Rich presence has been stopped successfully!\n");
         }
-        Discord_Shutdown();
-        lprint(TextStyle::SUCCESS, "Rich presence has been stopped successfully!\n");
     }
 
 }

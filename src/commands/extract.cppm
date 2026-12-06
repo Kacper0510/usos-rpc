@@ -39,18 +39,23 @@ namespace usos_rpc::commands {
         /// Only available on Windows.
         BACKGROUND,
         /// @brief Runs the program in the foreground, without any subcommands.
-        APP
+        APP,
+        /// @brief Sends a config reload command to the main instance.
+        RELOAD,
     };
 
     /// @brief Contains all available commands.
     constexpr auto COMMANDS = std::to_array(
-        { Command::VERSION,
-          Command::CONFIG,
-          Command::HELP,
-          Command::INSTALL,
-          Command::UNINSTALL,
-          Command::BACKGROUND,
-          Command::APP }
+        {
+            Command::VERSION,
+            Command::CONFIG,
+            Command::HELP,
+            Command::INSTALL,
+            Command::UNINSTALL,
+            Command::BACKGROUND,
+            Command::APP,
+            Command::RELOAD,
+        }
     );
 
     /// @brief Returns the name and aliases of a command.
@@ -76,6 +81,8 @@ namespace usos_rpc::commands {
                 return { "background", true, std::nullopt };
             case APP:
                 return { "", true, std::nullopt };
+            case RELOAD:
+                return { "reload", true, std::nullopt };
         }
     }
 

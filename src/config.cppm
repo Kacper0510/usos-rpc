@@ -21,6 +21,7 @@ import usos_rpc.icalendar.calendar;
 import usos_rpc.icalendar.event;
 import usos_rpc.icalendar.parser;
 import usos_rpc.requests;
+import usos_rpc.skips;
 
 /// @brief Regular expression for a valid Discord identifier (uint64_t).
 const std::regex DISCORD_ID(R"(\d{1,20})");
@@ -46,6 +47,9 @@ namespace usos_rpc {
         std::size_t _calendar_hash;
         /// @brief Parsed calendar structure.
         icalendar::Calendar _calendar;
+
+        /// @brief Skipped events list.
+        Skips _skipped_events;
 
     public:
         /// @brief Constructs an object based on parsed TOML data.
@@ -154,12 +158,6 @@ namespace usos_rpc {
             return _calendar;
         }
 
-        /// @brief Returns parsed calendar structure, cached in this object.
-        [[nodiscard]]
-        icalendar::Calendar& calendar() {
-            return _calendar;
-        }
-
         /// @brief Returns chosen idle calendar refresh rate.
         [[nodiscard]]
         std::chrono::minutes idle_refresh_rate() const {
@@ -177,9 +175,21 @@ namespace usos_rpc {
         const std::string& discord_app_id() const {
             return _discord_app_id;
         }
+
+        /// @brief Returns skipped events list.
+        [[nodiscard]]
+        const Skips& skipped_events() const {
+            return _skipped_events;
+        }
+
+        /// @brief Returns skipped events list.
+        [[nodiscard]]
+        Skips& skipped_events() {
+            return _skipped_events;
+        }
     };
 
-    /// @brief Reads and parses config.toml.
+    /// @brief Reads and parses config.toml and skips.toml files into a Config object.
     /// @return parsed Config instance
     /// @throws usos_rpc::Exception when reading or parsing the file fails
     export Config read_config() {
@@ -187,7 +197,11 @@ namespace usos_rpc {
         auto contents = read_file(path.string());
         try {
             auto table = toml::parse(contents);
-            return Config(table);
+            Config config(table);
+            try {
+                config.skipped_events().read();
+            } catch (const Exception&) {}  // Ignore exceptions if we fail - not a critical error.
+            return config;
         } catch (const toml::parse_error& e) {
             throw Exception(
                 ExceptionType::CONFIG,

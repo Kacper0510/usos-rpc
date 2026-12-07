@@ -29,22 +29,50 @@ void choose_command(
     using namespace usos_rpc;
     using enum commands::Command;
 
-    if (command == VERSION) {
-        commands::version();
-        return;
-    } else if (command == CONFIG) {
-        commands::config();
-        return;
-    } else if (command == HELP) {
-        commands::help();
-        return;
-    } else if (command == RELOAD) {
-        commands::reload();
-        return;
+    switch (command) {
+        case VERSION:
+            commands::version();
+            return;
+        case CONFIG:
+            commands::config();
+            return;
+        case HELP:
+            commands::help();
+            return;
+        case RELOAD:
+            commands::reload();
+            return;
+        default:
+            break;
     }
 
     initialize_config();
-    initialize_logging();
+
+    switch (command) {
+        case SKIPS:
+            commands::skips(maybe_now);
+            return;
+        case SKIP_ONCE:
+            commands::skip_once(maybe_now);
+            return;
+        case SKIP_ALL:
+            commands::skip_all(maybe_now);
+            return;
+        case SKIP_DAY:
+            commands::skip_day(maybe_now);
+            return;
+        case RESTORE_ONCE:
+            commands::restore_once(maybe_now);
+            return;
+        case RESTORE_ALL:
+            commands::restore_all(maybe_now);
+            return;
+        case RESTORE_DAY:
+            commands::restore_day(maybe_now);
+            return;
+        default:
+            break;
+    }
 
     #ifdef _WIN32  
         if (command == INSTALL) {
@@ -74,6 +102,7 @@ void choose_command(
         }
     #endif
 
+    initialize_logging();
     if (maybe_now.has_value()) {
         auto zoned = std::chrono::zoned_time { std::chrono::current_zone(), *maybe_now };
         lprint("Simulating provided time: {:%Y-%m-%d %H:%M}\n", zoned);

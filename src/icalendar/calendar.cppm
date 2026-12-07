@@ -3,9 +3,12 @@
 
 module;
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <format>
 #include <optional>
+#include <ranges>
 #include <set>
 #include <string>
 
@@ -29,6 +32,19 @@ namespace usos_rpc::icalendar {
         std::set<Event> _events;
 
     public:
+        using event_pointer = std::set<Event>::const_iterator;
+
+        /// @brief Compares two event pointers by dereferencing them and comparing the events.
+        struct EventPointerCompare {
+            bool operator()(
+                const icalendar::Calendar::event_pointer& lhs, const icalendar::Calendar::event_pointer& rhs
+            ) const noexcept {
+                return *lhs < *rhs;
+            }
+        };
+
+        using event_pointer_set = std::set<event_pointer, EventPointerCompare>;
+
         Calendar() = default;  // To simplify Config class.
 
         /// @brief Constructor based on VCALENDAR format.
@@ -46,18 +62,58 @@ namespace usos_rpc::icalendar {
         }
 
         /// @brief Returns an iterator to the current/upcoming event, or nullopt if none were found.
-        /// In order to do that, additionally deletes events from the past from the list of events.
+        /// Skips events with UIDs contained in the given range.
+        /// @tparam R range of event UIDs to skip
+        /// @param now current time point
+        /// @param skipped_event_uids range of event UIDs to skip
         /// @return pointer (iterator) to the next event or nullopt
-        std::optional<std::set<Event>::iterator> next_event(const std::chrono::system_clock::time_point& now) {
-            auto it = _events.begin();
-            while (it != _events.end()) {
-                if (it->end(_time_zone).get_sys_time() < now) {
-                    it = _events.erase(it);
-                } else {
-                    return it;
-                }
+        template <typename R>
+        requires std::ranges::input_range<const R>
+            && std::equality_comparable_with<std::ranges::range_reference_t<R>, std::string>
+        std::optional<event_pointer> next_event(
+            const std::chrono::system_clock::time_point& now, const R& skipped_event_uids
+        ) const {
+            auto it = std::ranges::find_if(_events, [&](const Event& event) {
+                return event.end(_time_zone).get_sys_time() >= now
+                    && !std::ranges::contains(skipped_event_uids, event.uid());
+            });
+            if (it != _events.end()) {
+                return it;
             }
             return std::nullopt;
+        }
+
+        /// @brief Returns an iterator to the current/upcoming event, or nullopt if none were found.
+        /// @param now current time point
+        /// @return pointer (iterator) to the next event or nullopt
+        std::optional<event_pointer> next_event(const std::chrono::system_clock::time_point& now) const {
+            return next_event(now, std::array<std::string, 0> {});
+        }
+
+        /// @brief Returns a set of events with the same subject and type as the given event.
+        /// @param event event to find similar events to
+        /// @return set of similar events
+        event_pointer_set similar_events(const icalendar::Calendar::event_pointer& event) const {
+            event_pointer_set result;
+            for (auto it = _events.begin(); it != _events.end(); it++) {
+                if (event->subject() == it->subject() && event->type() == it->type()) {
+                    result.insert(result.end(), it);
+                }
+            }
+            return result;
+        }
+
+        /// @brief Returns a set of events on the specified day.
+        /// @param day local day to find events on
+        /// @return set of events on the specified day
+        event_pointer_set events_on_day(const std::chrono::local_days& day) const {
+            event_pointer_set result;
+            for (auto it = _events.begin(); it != _events.end(); it++) {
+                if (std::chrono::floor<std::chrono::days>(it->start()) == day) {
+                    result.insert(result.end(), it);
+                }
+            }
+            return result;
         }
 
         /// @brief Returns the calendar name.

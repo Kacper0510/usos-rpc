@@ -16,6 +16,20 @@ Date or time can be omitted, in which case the current date or time is used.
     [96mh, ?, help[0m          Shows this help message.
     [96mv, version[0m          Shows full version number and dependencies.
     [96mr, reload[0m           Reloads configuration on a running service.
+    [96ms, skips[0m            Prints all upcoming skipped events.
+    [96m[0m                    May be filtered by providing the datetime argument.
+    [96mso, skip-once[0m       Skips the next upcoming event. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96msa, skip-all[0m        Skips all similar upcoming events. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96msd, skip-day[0m        Skips the chosen day entirely. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mro, restore-once[0m    Restores the next upcoming event. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mra, restore-all[0m     Restores all similar upcoming events. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mrd, restore-day[0m     Restores the chosen day entirely. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
     [96mc, config[0m           Prints the currently selected configuration directory.
     [96m[0m                    See the next section for more information.
 {}

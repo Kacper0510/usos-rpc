@@ -115,16 +115,22 @@ namespace usos_rpc {
     }
 
     /// @brief Writes file contents.
-    /// @tparam T contents' type
+    /// @tparam ...T contents' types
     /// @param path file path to write
-    /// @param contents contents to write
+    /// @param ...contents contents to write
     /// @throws usos_rpc::Exception when writing the file fails
-    export template <typename T>
-    void write_file(const std::string& path, const T& contents) {
+    export template <typename... T>
+    void write_file(const std::string& path, const T&... contents) {
         std::ofstream writer(path, std::ios::binary);
         if (!writer) {
             throw Exception(ExceptionType::IO, "Cannot write to file ({})!", path);
         }
-        writer << contents;
+        writer.exceptions(std::ios_base::badbit);
+
+        try {
+            (writer << ... << contents);
+        } catch (const std::ios_base::failure& err) {
+            throw Exception(ExceptionType::IO, "Cannot write to file ({})!", path);
+        }
     }
 }

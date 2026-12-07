@@ -42,6 +42,20 @@ namespace usos_rpc::commands {
         APP,
         /// @brief Sends a config reload command to the main instance.
         RELOAD,
+        /// @brief Shows a list of skipped events.
+        SKIPS,
+        /// @brief Skips the current or next event.
+        SKIP_ONCE,
+        /// @brief Skips all events with similar properties in the calendar.
+        SKIP_ALL,
+        /// @brief Skips all events on some day.
+        SKIP_DAY,
+        /// @brief Restores the current or next event.
+        RESTORE_ONCE,
+        /// @brief Restores all events with similar properties in the calendar.
+        RESTORE_ALL,
+        /// @brief Restores all events on some day.
+        RESTORE_DAY,
     };
 
     /// @brief Contains all available commands.
@@ -55,6 +69,13 @@ namespace usos_rpc::commands {
             Command::BACKGROUND,
             Command::APP,
             Command::RELOAD,
+            Command::SKIPS,
+            Command::SKIP_ONCE,
+            Command::SKIP_ALL,
+            Command::SKIP_DAY,
+            Command::RESTORE_ONCE,
+            Command::RESTORE_ALL,
+            Command::RESTORE_DAY,
         }
     );
 
@@ -83,6 +104,20 @@ namespace usos_rpc::commands {
                 return { "", true, std::nullopt };
             case RELOAD:
                 return { "reload", true, std::nullopt };
+            case SKIPS:
+                return { "skips", true, std::nullopt };
+            case SKIP_ONCE:
+                return { "skip-once", false, "so" };
+            case SKIP_ALL:
+                return { "skip-all", false, "sa" };
+            case SKIP_DAY:
+                return { "skip-day", false, "sd" };
+            case RESTORE_ONCE:
+                return { "restore-once", false, "ro" };
+            case RESTORE_ALL:
+                return { "restore-all", false, "ra" };
+            case RESTORE_DAY:
+                return { "restore-day", false, "rd" };
         }
     }
 

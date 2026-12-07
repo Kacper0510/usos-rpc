@@ -59,6 +59,8 @@ namespace usos_rpc {
 
     /// @brief Service loop contents.
     /// @param next time of next update
+    /// @param config configuration object
+    /// @param maybe_now optional time to simulate as current time
     void update_presence(
         std::chrono::system_clock::time_point& next,
         usos_rpc::Config& config,
@@ -87,7 +89,7 @@ namespace usos_rpc {
                 std::chrono::zoned_time { std::chrono::current_zone(), next }
             );
 
-            auto maybe_event = config.calendar().next_event(now);
+            auto maybe_event = config.calendar().next_event(now, config.skipped_events());
             if (maybe_event.has_value()) {
                 auto event = maybe_event.value();
                 if (event->start(config.calendar().time_zone()).get_sys_time() < now) {
@@ -134,6 +136,7 @@ extern "C" void ctrl_c_signal_handler(int signal) {
 namespace usos_rpc::commands {
 
     /// @brief Runs the default action of the executable - "service mode".
+    /// @param maybe_now optional time to simulate as current time
     export void run_app(std::optional<std::chrono::system_clock::time_point> maybe_now) {
         try {
             if (!check_first_instance()) {

@@ -11,24 +11,24 @@ module;
 #include <string>
 
 #include "discord_rpc.h"
-#include "toml++/toml.hpp"
+#include "toml++/toml.hpp"  // IWYU pragma: keep - clangd fails to detect usage properly
 
-export module usos_rpc.config;
+export module usos_rpc.config.config;
 
+import usos_rpc.config.skips;
 import usos_rpc.exceptions;
 import usos_rpc.files;
 import usos_rpc.icalendar.calendar;
 import usos_rpc.icalendar.event;
 import usos_rpc.icalendar.parser;
 import usos_rpc.requests;
-import usos_rpc.skips;
 
 /// @brief Regular expression for a valid Discord identifier (uint64_t).
 const std::regex DISCORD_ID(R"(\d{1,20})");
 /// @brief Regular expression for removing DTSTAMP occurences.
 const std::regex DTSTAMP(R"(\nDTSTAMP;VALUE=DATE-TIME:\d{8}T\d{6}Z?\r?\n)");
 
-namespace usos_rpc {
+namespace usos_rpc::config {
 
     /// @brief Represents config.toml structure. For more info, open the default file in resources directory.
     export class Config {

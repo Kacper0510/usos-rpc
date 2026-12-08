@@ -12,7 +12,7 @@ module;
 
 export module usos_rpc.commands.app;
 
-import usos_rpc.config;
+import usos_rpc.config.config;
 import usos_rpc.exceptions;
 import usos_rpc.files;
 import usos_rpc.logging;
@@ -63,7 +63,7 @@ namespace usos_rpc {
     /// @param maybe_now optional time to simulate as current time
     void update_presence(
         std::chrono::system_clock::time_point& next,
-        usos_rpc::Config& config,
+        usos_rpc::config::Config& config,
         std::optional<std::chrono::system_clock::time_point> maybe_now
     ) {
         constexpr std::chrono::seconds DESYNC_DELAY(3);  // Delay to make sure no desyncs happen.
@@ -153,7 +153,7 @@ namespace usos_rpc::commands {
             reload = false;
 
             lprint("Reading configuration file (in {})...\n", get_config_directory()->string());
-            auto config = read_config();
+            auto config = config::read_config();
             lprint(TextStyle::SUCCESS, "Configuration file has been read successfully!\n");
 
             std::signal(SIGINT, ctrl_c_signal_handler);

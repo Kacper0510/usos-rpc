@@ -8,16 +8,16 @@ module;
 #include <set>
 #include <string>
 
-#include "toml++/toml.hpp"
+#include "toml++/toml.hpp"  // IWYU pragma: keep - clangd fails to detect usage properly
 
-export module usos_rpc.skips;
+export module usos_rpc.config.skips;
 
 import usos_rpc.exceptions;
 import usos_rpc.files;
 import usos_rpc.icalendar.calendar;
 import usos_rpc.icalendar.event;
 
-namespace usos_rpc {
+namespace usos_rpc::config {
 
     constexpr const char* FILE_WARNING = "# WARNING: This file is auto-generated. Any manual changes may be lost!\n\n";
 

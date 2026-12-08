@@ -3,7 +3,6 @@
 
 module;
 
-#include <algorithm>
 #include <chrono>
 #include <functional>
 #include <optional>
@@ -13,12 +12,12 @@ module;
 
 export module usos_rpc.commands.ipc;
 
-import usos_rpc.config;
+import usos_rpc.config.config;
+import usos_rpc.config.skips;
 import usos_rpc.exceptions;
 import usos_rpc.icalendar.calendar;
 import usos_rpc.logging;
 import usos_rpc.reload;
-import usos_rpc.skips;
 
 namespace usos_rpc::commands {
 
@@ -58,10 +57,10 @@ namespace usos_rpc::commands {
     /// @param maybe_now optional time to simulate as current time
     /// @return tuple of config and current time point
     /// @throws usos_rpc::Exception when some underlying operation fails
-    std::tuple<Config, std::chrono::system_clock::time_point> init_data(
+    std::tuple<config::Config, std::chrono::system_clock::time_point> init_data(
         std::optional<std::chrono::system_clock::time_point> maybe_now
     ) {
-        auto config = read_config();
+        auto config = config::read_config();
         config.refresh_calendar();
         auto now = maybe_now.value_or(std::chrono::system_clock::now());
         return { config, now };
@@ -78,8 +77,9 @@ namespace usos_rpc::commands {
         const char* name,
         const char* name_adjective,
         std::function<icalendar::Calendar::event_pointer_set(
-            Skips&, const icalendar::Calendar&, const std::chrono::system_clock::time_point&
-        )> operation
+            config::Skips&, const icalendar::Calendar&, const std::chrono::system_clock::time_point&
+        )> operation,
+        bool filter_past = true
     ) {
         auto [config, now] = init_data(maybe_now);
         auto skipped_events = operation(config.skipped_events(), config.calendar(), now);
@@ -88,7 +88,8 @@ namespace usos_rpc::commands {
             return;
         }
         config.skipped_events().write();
-        auto filtered = filter_out_past(skipped_events, now, config.calendar().time_zone());
+        auto filtered =
+            filter_past ? filter_out_past(skipped_events, now, config.calendar().time_zone()) : skipped_events;
         lprint(TextStyle::SUCCESS, "{} events:\n\n", name_adjective);
         for (const auto& event : filtered) {
             lprint("{}\n", *event);
@@ -134,14 +135,14 @@ namespace usos_rpc::commands {
     /// @param maybe_now optional time to simulate as current time
     /// @throws usos_rpc::Exception when some underlying operation fails
     export void skip_all(std::optional<std::chrono::system_clock::time_point> maybe_now) {
-        set_operation(maybe_now, "skip", "Skipped", &Skips::skip_all);
+        set_operation(maybe_now, "skip", "Skipped", &config::Skips::skip_all);
     }
 
     /// @brief Skips all events on some day.
     /// @param maybe_now optional time to simulate as current time
     /// @throws usos_rpc::Exception when some underlying operation fails
     export void skip_day(std::optional<std::chrono::system_clock::time_point> maybe_now) {
-        set_operation(maybe_now, "skip", "Skipped", &Skips::skip_day);
+        set_operation(maybe_now, "skip", "Skipped", &config::Skips::skip_day, false);
     }
 
     /// @brief Restores the current or next event.
@@ -164,14 +165,14 @@ namespace usos_rpc::commands {
     /// @param maybe_now optional time to simulate as current time
     /// @throws usos_rpc::Exception when some underlying operation fails
     export void restore_all(std::optional<std::chrono::system_clock::time_point> maybe_now) {
-        set_operation(maybe_now, "restore", "Restored", &Skips::restore_all);
+        set_operation(maybe_now, "restore", "Restored", &config::Skips::restore_all);
     }
 
     /// @brief Restores all events on some day.
     /// @param maybe_now optional time to simulate as current time
     /// @throws usos_rpc::Exception when some underlying operation fails
     export void restore_day(std::optional<std::chrono::system_clock::time_point> maybe_now) {
-        set_operation(maybe_now, "restore", "Restored", &Skips::restore_day);
+        set_operation(maybe_now, "restore", "Restored", &config::Skips::restore_day, false);
     }
 
 }

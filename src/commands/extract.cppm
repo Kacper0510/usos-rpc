@@ -12,6 +12,7 @@ module;
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 export module usos_rpc.commands.extract;
@@ -222,10 +223,10 @@ namespace usos_rpc::commands {
     /// @brief Parses command line arguments into a command and an optional time point.
     /// @param argc number of command line arguments
     /// @param argv command line arguments
-    /// @return tuple of command and optional time point
+    /// @return pair of command and optional time point
     /// @throws usos_rpc::Exception when the arguments are invalid
     export [[nodiscard]]
-    std::tuple<Command, std::optional<std::chrono::system_clock::time_point>> parse_command_line_arguments(
+    std::pair<Command, std::optional<std::chrono::system_clock::time_point>> parse_command_line_arguments(
         const int argc, const char* argv[]
     ) {
         std::vector<std::string> args(argv + 1, argv + argc);

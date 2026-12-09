@@ -20,7 +20,13 @@ discord_app_id = ""
 # TYPE: unsigned integer
 idle_refresh_rate = 30
 
-# Temporary property for setting large image key in the presence payload.
-# EXPERIMENTAL
-# TYPE: string
-image_key = ""
+
+location_format = "{room} - {building}"
+status_format = """
+{subject} - {type}
+{location}
+"""
+
+[images]
+
+[type_aliases]

@@ -8,7 +8,7 @@ module;
 #include <optional>
 #include <ranges>
 #include <set>
-#include <tuple>
+#include <utility>
 
 export module usos_rpc.commands.ipc;
 
@@ -55,9 +55,9 @@ namespace usos_rpc::commands {
 
     /// @brief Initializes config and current time point for IPC commands.
     /// @param maybe_now optional time to simulate as current time
-    /// @return tuple of config and current time point
+    /// @return pair of config and current time point
     /// @throws usos_rpc::Exception when some underlying operation fails
-    std::tuple<config::Config, std::chrono::system_clock::time_point> init_data(
+    std::pair<config::Config, std::chrono::system_clock::time_point> init_data(
         std::optional<std::chrono::system_clock::time_point> maybe_now
     ) {
         auto config = config::read_config();

@@ -9,12 +9,15 @@ module;
 #include <optional>
 #include <regex>
 #include <string>
+#include <unordered_map>
+#include <utility>
 
 #include "discord_rpc.h"
 #include "toml++/toml.hpp"  // IWYU pragma: keep - clangd fails to detect usage properly
 
 export module usos_rpc.config.config;
 
+import usos_rpc.config.images;
 import usos_rpc.config.skips;
 import usos_rpc.exceptions;
 import usos_rpc.files;
@@ -22,11 +25,22 @@ import usos_rpc.icalendar.calendar;
 import usos_rpc.icalendar.event;
 import usos_rpc.icalendar.parser;
 import usos_rpc.requests;
+import usos_rpc.utilities;
 
 /// @brief Regular expression for a valid Discord identifier (uint64_t).
 const std::regex DISCORD_ID(R"(\d{1,20})");
 /// @brief Regular expression for removing DTSTAMP occurences.
 const std::regex DTSTAMP(R"(\nDTSTAMP;VALUE=DATE-TIME:\d{8}T\d{6}Z?\r?\n)");
+
+const std::unordered_map<const char*, std::regex> KNOWN_SUBSTITUTIONS = {
+    { "uid", std::regex(R"(\{uid\})") },         { "subject", std::regex(R"(\{subject\})") },
+    { "type", std::regex(R"(\{type\})") },       { "url", std::regex(R"(\{url\})") },
+    { "room", std::regex(R"(\{room\})") },       { "building", std::regex(R"(\{building\})") },
+    { "address", std::regex(R"(\{address\})") }, { "location", std::regex(R"(\{location\})") },
+    { "start", std::regex(R"(\{start\})") },     { "end", std::regex(R"(\{end\})") },
+};
+
+constexpr const char* UNKNOWN_VALUE = "???";
 
 namespace usos_rpc::config {
 
@@ -40,8 +54,14 @@ namespace usos_rpc::config {
         /// @brief Calendar data refresh rate when idle (no upcoming events in the nearest future).
         std::int64_t _idle_refresh_rate = 30;
 
-        /// @brief Temporary solution for global large image key.
-        std::optional<std::string> _image_key;
+        /// @brief Map specifying large and small image keys for events.
+        ImageKeyMap _image_key_map;
+        /// @brief Custom location format.
+        std::string _location_format = "{room} - {building}";
+        /// @brief Custom status format.
+        std::string _status_format = "{subject} - {type}\n{location}";
+        /// @brief Custom event type aliases.
+        std::map<std::string, std::string> _type_aliases;
 
         /// @brief iCalendar file hash.
         std::size_t _calendar_hash;
@@ -50,6 +70,11 @@ namespace usos_rpc::config {
 
         /// @brief Skipped events list.
         Skips _skipped_events;
+
+        /// @brief Formatted Discord status lines (upper and lower).
+        std::pair<std::string, std::optional<std::string>> _formatted_status;
+        /// @brief Cached Discord Rich Presence object to avoid dangling pointers.
+        DiscordRichPresence _current_presence;
 
     public:
         /// @brief Constructs an object based on parsed TOML data.
@@ -86,14 +111,75 @@ namespace usos_rpc::config {
                 );
             }
 
-            auto refresh = parsed_file.get_as<std::int64_t>("idle_refresh_rate");
-            if (refresh && refresh->get() > 0) {
-                _idle_refresh_rate = refresh->get();
+            auto refresh = parsed_file.get("idle_refresh_rate");
+            if (refresh && !refresh->is<std::int64_t>()) {
+                throw Exception(
+                    ExceptionType::CONFIG, "Wrong type of 'idle_refresh_rate' property! Please change it to an integer."
+                );
+            } else if (refresh && refresh->value<std::int64_t>().value() <= 0) {
+                throw Exception(
+                    ExceptionType::CONFIG,
+                    "Invalid 'idle_refresh_rate' property! Please change it to a positive integer."
+                );
+            } else if (refresh) {
+                _idle_refresh_rate = refresh->value<std::int64_t>().value();
             }
 
-            auto key = parsed_file.get_as<std::string>("image_key");
-            if (key && key->get().size() > 0) {
-                _image_key = key->get();
+            auto images = parsed_file.get("images");
+            if (!images) {
+                _image_key_map = ImageKeyMap();
+            } else if (images->is<std::string>()) {
+                _image_key_map = ImageKeyMap(images->value<std::string>().value());
+            } else if (images->is<toml::table>()) {
+                _image_key_map = ImageKeyMap(images->as_table());
+            } else {
+                throw Exception(
+                    ExceptionType::CONFIG, "Wrong type of 'images' property! Please change it to a string or a table."
+                );
+            }
+
+            auto location_format = parsed_file.get("location_format");
+            if (location_format && !location_format->is<std::string>()) {
+                throw Exception(
+                    ExceptionType::CONFIG, "Wrong type of 'location_format' property! Please change it to a string."
+                );
+            } else if (location_format) {
+                auto loc_fmt = location_format->value<std::string>().value();
+                if (loc_fmt.size() != 0) {
+                    _location_format = loc_fmt;
+                }
+            }
+
+            auto status_format = parsed_file.get("status_format");
+            if (status_format && !status_format->is<std::string>()) {
+                throw Exception(
+                    ExceptionType::CONFIG, "Wrong type of 'status_format' property! Please change it to a string."
+                );
+            } else if (status_format) {
+                auto stat_fmt = status_format->value<std::string>().value();
+                if (stat_fmt.size() != 0) {
+                    _status_format = stat_fmt;
+                }
+            }
+
+            auto type_aliases = parsed_file.get("type_aliases");
+            if (type_aliases && !type_aliases->is<toml::table>()) {
+                throw Exception(
+                    ExceptionType::CONFIG, "Wrong type of 'type_aliases' property! Please change it to a table."
+                );
+            } else if (type_aliases) {
+                for (const auto& [k, v] : *type_aliases->as_table()) {
+                    auto k_str = k.str();
+                    if (!v.is_string()) {
+                        throw Exception(
+                            ExceptionType::CONFIG,
+                            "Wrong type of 'type_aliases' value: {}! Please change it to a string.",
+                            k_str
+                        );
+                    }
+                    auto value = v.value<std::string>().value();
+                    _type_aliases[std::string(k_str)] = std::move(value);
+                }
             }
         }
 
@@ -114,30 +200,23 @@ namespace usos_rpc::config {
             return false;
         }
 
-        /// @brief Creates Discord Rich Presence representation based on given event.
+        /// @brief Creates/updates Discord Rich Presence representation based on the given event.
+        /// The returned pointer is valid until the next call to this function,
+        /// but no longer than the lifetime of this Config object.
         /// @param event current event
         /// @return Rich Presence object
         [[nodiscard]]
         const DiscordRichPresence* create_presence_object(const usos_rpc::icalendar::Event& event) {
-            // Caching objects to not create dangling pointers
-            static std::string subject;
-            static std::optional<std::string> location;
-            static DiscordRichPresence presence;
-
-            subject = event.type().has_value()
-                ? std::format("{} - {}", event.subject(), event.type().value())
-                : event.subject();
-            location = event.has_full_location()
-                ? std::optional(std::format("{} - {}", *event.room(), *event.building()))
-                : std::nullopt;
-            presence = {
-                .state = location.transform(&std::string::c_str).value_or(nullptr),
-                .details = subject.c_str(),
+            generate_formatted_status(event);
+            auto [large_key, small_key] = _image_key_map.match_image_keys(event);
+            _current_presence = {
+                .state = _formatted_status.second.transform(&std::string::c_str).value_or(nullptr),  // Lower line
+                .details = _formatted_status.first.c_str(),  // Upper line
                 .startTimestamp = event.start(_calendar.time_zone()).get_sys_time().time_since_epoch().count(),
                 .endTimestamp = event.end(_calendar.time_zone()).get_sys_time().time_since_epoch().count(),
-                .largeImageKey = _image_key.transform(&std::string::c_str).value_or(nullptr),
+                .largeImageKey = large_key.transform(&std::string::c_str).value_or(nullptr),
                 .largeImageText = nullptr,
-                .smallImageKey = nullptr,
+                .smallImageKey = small_key.transform(&std::string::c_str).value_or(nullptr),
                 .smallImageText = nullptr,
                 .partyId = nullptr,
                 .partySize = 0,
@@ -148,8 +227,7 @@ namespace usos_rpc::config {
                 .spectateSecret = nullptr,
                 .instance = 0,
             };
-
-            return &presence;
+            return &_current_presence;
         }
 
         /// @brief Returns parsed calendar structure, cached in this object.
@@ -176,6 +254,30 @@ namespace usos_rpc::config {
             return _discord_app_id;
         }
 
+        /// @brief Returns chosen image key map.
+        [[nodiscard]]
+        const ImageKeyMap& image_key_map() const {
+            return _image_key_map;
+        }
+
+        /// @brief Returns chosen location format.
+        [[nodiscard]]
+        const std::string& location_format() const {
+            return _location_format;
+        }
+
+        /// @brief Returns chosen status format.
+        [[nodiscard]]
+        const std::string& status_format() const {
+            return _status_format;
+        }
+
+        /// @brief Returns chosen event type aliases.
+        [[nodiscard]]
+        const std::map<std::string, std::string>& type_aliases() const {
+            return _type_aliases;
+        }
+
         /// @brief Returns skipped events list.
         [[nodiscard]]
         const Skips& skipped_events() const {
@@ -186,6 +288,54 @@ namespace usos_rpc::config {
         [[nodiscard]]
         Skips& skipped_events() {
             return _skipped_events;
+        }
+
+    private:
+        void generate_formatted_status(const icalendar::Event& event) {
+            std::string location = _location_format;
+            if (event.has_full_location()) {
+                std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("room"), *event.room());
+                std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("building"), *event.building());
+                std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("address"), *event.address());
+            } else if (event.address() != nullptr) {
+                location = *event.address();
+            } else {
+                location = UNKNOWN_VALUE;
+            }
+
+            // clang-format off
+            std::string type = event.type().transform([&](const std::string& t) {
+                auto it = _type_aliases.find(t);
+                return it != _type_aliases.end() ? it->second : t;
+            }).or_else([&] -> std::optional<std::string> {
+                if (_type_aliases.contains("")) {
+                    return _type_aliases.at("");
+                } else if (_type_aliases.contains("_")) {
+                    return _type_aliases.at("_");
+                }
+                return std::nullopt;
+            }).value_or(UNKNOWN_VALUE);
+            // clang-format on
+
+            auto start_hour = std::format("{:%H:%M}", event.start(_calendar.time_zone()).get_sys_time());
+            auto end_hour = std::format("{:%H:%M}", event.end(_calendar.time_zone()).get_sys_time());
+
+            std::string status = _status_format;
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("uid"), event.uid());
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("subject"), event.subject());
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("type"), type);
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("url"), event.url().value_or(UNKNOWN_VALUE));
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("location"), location);
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("start"), start_hour);
+            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("end"), end_hour);
+
+            auto lines = split(status, "\n");
+            auto upper_line = strip(lines[0]);
+            std::optional<std::string> lower_line;
+            if (lines.size() > 1) {
+                lower_line = strip(lines[1]);
+            }
+            _formatted_status = { upper_line, lower_line };
         }
     };
 

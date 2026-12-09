@@ -70,7 +70,14 @@ std::optional<std::string> get_optional_property(
     const lines_iterator& begin, const lines_iterator& end, const std::string& name
 ) {
     auto iter = std::ranges::find_if(begin, end, [&name](const std::string& line) {
-        return line.starts_with(name);
+        if (!line.starts_with(name)) {
+            return false;
+        }
+        if (line.size() <= name.size()) {
+            return false;
+        }
+        char delimiter = line[name.size()];
+        return delimiter == ':' || delimiter == ';';
     });
     if (iter == end) {
         return std::nullopt;
@@ -121,13 +128,22 @@ namespace usos_rpc::icalendar {
         bool event_fail = false;
         std::set<Event> events;
         auto iter = lines.begin() + 1;
-        while (iter != lines.end() - 1) {
+        while (iter < lines.end() - 1) {
             if (iter->starts_with("BEGIN:VEVENT")) {
                 auto end = std::find(iter, lines.end() - 1, "END:VEVENT");
+                if (end == lines.end() - 1) {
+                    break;
+                }
 
                 try {
-                    auto dtstart = get_property(iter, end, "DTSTART").substr(const_string_length("VALUE=DATE-TIME:"));
-                    auto dtend = get_property(iter, end, "DTEND").substr(const_string_length("VALUE=DATE-TIME:"));
+                    auto dtstart = get_property(iter, end, "DTSTART");
+                    auto dtend = get_property(iter, end, "DTEND");
+                    if (dtstart.starts_with("VALUE=DATE-TIME:")) {
+                        dtstart = dtstart.substr(const_string_length("VALUE=DATE-TIME:"));
+                    }
+                    if (dtend.starts_with("VALUE=DATE-TIME:")) {
+                        dtend = dtend.substr(const_string_length("VALUE=DATE-TIME:"));
+                    }
                     Event event(
                         get_property(iter, end, "SUMMARY"),
                         dtstart,
@@ -137,7 +153,7 @@ namespace usos_rpc::icalendar {
                         get_optional_property(iter, end, "LOCATION")
                     );
                     events.insert(event);
-                } catch (const Exception& err) {
+                } catch (const std::exception& err) {
                     event_fail = true;
                 }
 

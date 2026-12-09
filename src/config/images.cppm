@@ -3,6 +3,7 @@
 
 module;
 
+#include <chrono>  // IWYU pragma: keep - necessary for MSVC
 #include <map>
 #include <optional>
 #include <ranges>
@@ -19,10 +20,15 @@ import usos_rpc.exceptions;
 
 namespace usos_rpc::config {
 
+    /// @brief Internal structure for matching events to image keys.
     struct EventMatch {
         std::optional<std::string> _subject;
         std::optional<std::string> _type;
 
+        /// @brief Checks if an event matches the subject and type of this EventMatch.
+        /// std::nullopt values are treated as wildcards, matching any value.
+        /// @param event event to check
+        /// @return true if the event matches, false otherwise
         [[nodiscard]]
         bool matches(const icalendar::Event& event) const {
             bool subject_matches = !_subject.has_value() || event.subject() == _subject.value();
@@ -40,6 +46,7 @@ namespace usos_rpc::config {
         }
     };
 
+    /// @brief Map structure for matching images to events.
     export class ImageKeyMap {
         /// @brief Map of event matchers to image keys.
         /// The map is sorted in descending order of specificity.
@@ -48,10 +55,14 @@ namespace usos_rpc::config {
     public:
         ImageKeyMap() = default;
 
+        /// @brief Constructs an ImageKeyMap with a single image key for all events.
+        /// @param singular_key image key to use for all events
         explicit ImageKeyMap(const std::string& singular_key): _map() {
             _map[EventMatch { std::nullopt, std::nullopt }] = singular_key;
         }
 
+        /// @brief Constructs an ImageKeyMap from a TOML table.
+        /// @param image_table TOML table containing image keys
         explicit ImageKeyMap(const toml::table* image_table): _map() {
             for (const auto& [k1, v1] : *image_table) {
                 auto k1_str = k1.str();
@@ -94,6 +105,9 @@ namespace usos_rpc::config {
             }
         }
 
+        /// @brief Matches an event to the most specific image keys in the map.
+        /// @param event event to match
+        /// @return tuple of optional large and small image keys, or std::nullopt if no match is found
         [[nodiscard]]
         std::tuple<std::optional<const std::string*>, std::optional<const std::string*>> match_image_keys(
             const icalendar::Event& event

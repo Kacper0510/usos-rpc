@@ -30,9 +30,10 @@ import usos_rpc.utilities;
 /// @brief Regular expression for a valid Discord identifier (uint64_t).
 const std::regex DISCORD_ID(R"(\d{1,20})");
 /// @brief Regular expression for removing DTSTAMP occurences.
-const std::regex DTSTAMP(R"(\nDTSTAMP;VALUE=DATE-TIME:\d{8}T\d{6}Z?\r?\n)");
+const std::regex DTSTAMP(R"(\nDTSTAMP(?:;[^:]*)?:\d{8}T\d{6}Z?\r?\n)");
 
-const std::unordered_map<const char*, std::regex> KNOWN_SUBSTITUTIONS = {
+/// @brief Map of known substitution patterns for formatting status and location strings.
+const std::unordered_map<std::string, std::regex> KNOWN_SUBSTITUTIONS = {
     { "uid", std::regex(R"(\{uid\})") },         { "subject", std::regex(R"(\{subject\})") },
     { "type", std::regex(R"(\{type\})") },       { "url", std::regex(R"(\{url\})") },
     { "room", std::regex(R"(\{room\})") },       { "building", std::regex(R"(\{building\})") },
@@ -40,6 +41,7 @@ const std::unordered_map<const char*, std::regex> KNOWN_SUBSTITUTIONS = {
     { "start", std::regex(R"(\{start\})") },     { "end", std::regex(R"(\{end\})") },
 };
 
+/// @brief Value to use when a property is missing or unknown in the config file.
 constexpr const char* UNKNOWN_VALUE = "???";
 
 namespace usos_rpc::config {
@@ -291,12 +293,14 @@ namespace usos_rpc::config {
         }
 
     private:
+        /// @brief Generates formatted status lines based on the given event and config settings.
+        /// @param event current event
         void generate_formatted_status(const icalendar::Event& event) {
             std::string location = _location_format;
             if (event.has_full_location()) {
-                std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("room"), *event.room());
-                std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("building"), *event.building());
-                std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("address"), *event.address());
+                location = std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("room"), *event.room());
+                location = std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("building"), *event.building());
+                location = std::regex_replace(location, KNOWN_SUBSTITUTIONS.at("address"), *event.address());
             } else if (event.address() != nullptr) {
                 location = *event.address();
             } else {
@@ -321,13 +325,13 @@ namespace usos_rpc::config {
             auto end_hour = std::format("{:%H:%M}", event.end(_calendar.time_zone()).get_sys_time());
 
             std::string status = _status_format;
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("uid"), event.uid());
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("subject"), event.subject());
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("type"), type);
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("url"), event.url().value_or(UNKNOWN_VALUE));
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("location"), location);
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("start"), start_hour);
-            std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("end"), end_hour);
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("uid"), event.uid());
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("subject"), event.subject());
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("type"), type);
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("url"), event.url().value_or(UNKNOWN_VALUE));
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("location"), location);
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("start"), start_hour);
+            status = std::regex_replace(status, KNOWN_SUBSTITUTIONS.at("end"), end_hour);
 
             auto lines = split(status, "\n");
             auto upper_line = strip(lines[0]);

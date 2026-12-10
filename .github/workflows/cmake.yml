@@ -52,7 +52,10 @@ jobs:
 
     - name: Build
       run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }}
-    
+
+    - name: Run unit tests
+      run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --target check --config ${{ matrix.build_type }}
+
     - name: Upload a build artifact
       uses: actions/upload-artifact@v7
       with:

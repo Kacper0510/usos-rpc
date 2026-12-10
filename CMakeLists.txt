@@ -22,27 +22,33 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 
 #[==============================[
-  Main executable
+  Core library and modules
 ]==============================]#
 
-add_executable(usos-rpc)
-target_sources(usos-rpc PRIVATE "src/main.cpp")
+add_library(usos-rpc-lib STATIC)
 file(GLOB_RECURSE modules CONFIGURE_DEPENDS "src/*.cppm")
 target_sources(
-  usos-rpc PRIVATE
+  usos-rpc-lib PUBLIC
   FILE_SET modules
   TYPE CXX_MODULES
   BASE_DIRS "src"
   FILES ${modules}
 )
 
-# No subfolders in bin on MSVC
-set_property(TARGET usos-rpc PROPERTY RUNTIME_OUTPUT_DIRECTORY $<1:${PROJECT_SOURCE_DIR}/bin>)
-
 # Do not define min and max macros on Windows, as they conflict with std::min and std::max
 if(WIN32)
-  target_compile_definitions(usos-rpc PRIVATE NOMINMAX)
+  target_compile_definitions(usos-rpc-lib PUBLIC NOMINMAX)
 endif()
+
+#[==============================[
+  Main executable
+]==============================]#
+
+add_executable(usos-rpc "src/main.cpp")
+target_link_libraries(usos-rpc PRIVATE usos-rpc-lib)
+
+# No subfolders in bin on MSVC
+set_property(TARGET usos-rpc PROPERTY RUNTIME_OUTPUT_DIRECTORY $<1:${PROJECT_SOURCE_DIR}/bin>)
 
 #[==============================[
   Additional warnings
@@ -51,7 +57,7 @@ endif()
 set(gcc_like_cxx "$<COMPILE_LANG_AND_ID:CXX,ARMClang,AppleClang,Clang,GNU,LCC>")
 set(msvc_cxx "$<COMPILE_LANG_AND_ID:CXX,MSVC>")
 target_compile_options(
-  usos-rpc INTERFACE
+  usos-rpc-lib PUBLIC
   "$<${gcc_like_cxx}:-Wall;-Wextra;-Wshadow;-Wunused;-pedantic>"
   "$<${msvc_cxx}:-W3>"
 )
@@ -64,6 +70,7 @@ include(CheckIPOSupported)
 check_ipo_supported(RESULT lto_supported)
 if(lto_supported)
   set_property(TARGET usos-rpc PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+  set_property(TARGET usos-rpc-lib PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
   set(CURL_LTO ON)
   message("[usos-rpc] Enabled link time optimization")
 endif()
@@ -123,7 +130,7 @@ FetchContent_Declare(
   FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable(CURL)
-target_link_libraries(usos-rpc CURL::libcurl)
+target_link_libraries(usos-rpc-lib PUBLIC CURL::libcurl)
 
 if(CURL_FOUND)
   message("[usos-rpc] Using system-provided 'libcurl'")
@@ -133,10 +140,10 @@ endif()
 
 
 #[===[ Boost ]===]#
-# Boost C++ libraries (header-only).
+# Boost C++ libraries.
 set(boost_version 1.92.0)
 
-set(BOOST_INCLUDE_LIBRARIES dll interprocess)
+set(BOOST_INCLUDE_LIBRARIES dll interprocess test)
 set(BOOST_DLL_USE_STD_FS ON)  # Use std::filesystem instead of Boost.Filesystem
 
 FetchContent_Declare(
@@ -145,11 +152,11 @@ FetchContent_Declare(
   URL_HASH SHA256=9bed76128d4e46755dbe818487788c6fceb6f72b378f4daa49b7e1e600d9088d
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
   SYSTEM
-  FIND_PACKAGE_ARGS COMPONENTS dll interprocess
+  FIND_PACKAGE_ARGS CONFIG COMPONENTS dll interprocess unit_test_framework
 )
 FetchContent_MakeAvailable(Boost)
-target_link_libraries(usos-rpc Boost::headers Boost::dll Boost::interprocess)
-target_compile_definitions(usos-rpc PRIVATE BOOST_DLL_USE_STD_FS)  # Fallback definition
+target_link_libraries(usos-rpc-lib PUBLIC Boost::headers Boost::dll Boost::interprocess)
+target_compile_definitions(usos-rpc-lib PUBLIC BOOST_DLL_USE_STD_FS)  # Fallback definition
 
 if(Boost_FOUND)
   message("[usos-rpc] Using system-provided 'Boost'")
@@ -175,8 +182,8 @@ FetchContent_Declare(
   SYSTEM
 )
 FetchContent_MakeAvailable(discord-rpc)
-target_link_libraries(usos-rpc discord-rpc)
-target_include_directories(usos-rpc PRIVATE "${discord-rpc_SOURCE_DIR}/include")
+target_link_libraries(usos-rpc-lib PUBLIC discord-rpc)
+target_include_directories(usos-rpc-lib PUBLIC "${discord-rpc_SOURCE_DIR}/include")
 
 string(SUBSTRING ${discord_rpc_version} 0 7 discord_rpc_version)  # Shortened git hash
 string(APPEND usos-rpc_DEPENDENCIES "\"DiscordRPC ${discord_rpc_version}\",\n")
@@ -196,7 +203,7 @@ FetchContent_Declare(
   FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable(tomlplusplus)
-target_link_libraries(usos-rpc tomlplusplus::tomlplusplus)
+target_link_libraries(usos-rpc-lib PUBLIC tomlplusplus::tomlplusplus)
 
 if(tomlplusplus_FOUND)
   message("[usos-rpc] Using system-provided 'tomlplusplus'")
@@ -228,12 +235,12 @@ message("[usos-rpc] Completed fetching 'battery-embed'")
 ]==============================]#
 
 # Fixes include path for clang-tidy
-target_include_directories(usos-rpc PRIVATE "${EMBED_BINARY_DIR}/autogen/usos-rpc/include/battery")
+target_include_directories(usos-rpc-lib PUBLIC "${EMBED_BINARY_DIR}/autogen/usos_rpc_lib/include/battery")
 
 # Embed files
 file(GLOB_RECURSE resources RELATIVE "${PROJECT_SOURCE_DIR}/resources" "resources/*")
 foreach(resource ${resources})
-  b_embed(usos-rpc "resources/${resource}")
+  b_embed(usos-rpc-lib "resources/${resource}")
 endforeach()
 string(REPLACE ";" " " resources_str "${resources}")
 message("[usos-rpc] Embedded following files: ${resources_str}")
@@ -278,10 +285,35 @@ endif()
 
 configure_file("src/build_info.cppm.in" "${PROJECT_BINARY_DIR}/generated/build_info.cppm")
 target_sources(
-  usos-rpc PRIVATE
+  usos-rpc-lib PUBLIC
   FILE_SET modules
   TYPE CXX_MODULES
   BASE_DIRS "${PROJECT_BINARY_DIR}"
   FILES "${PROJECT_BINARY_DIR}/generated/build_info.cppm"
 )
 message("[usos-rpc] Exported '${usos-rpc_FULL_VERSION}' to build_info.hpp")
+
+#[==============================[
+  Testing
+]==============================]#
+
+include(CTest)
+if(BUILD_TESTING)
+  file(GLOB test_sources CONFIGURE_DEPENDS "tests/*.cpp")
+  set(test_targets "")
+  foreach(test_source ${test_sources})
+    get_filename_component(test_name "${test_source}" NAME_WLE)
+    add_executable(${test_name} EXCLUDE_FROM_ALL "${test_source}")
+    target_link_libraries(${test_name} PRIVATE usos-rpc-lib Boost::unit_test_framework)
+    add_test(NAME ${test_name} COMMAND ${test_name})
+    list(APPEND test_targets ${test_name})
+  endforeach()
+
+  if(test_targets)
+    add_custom_target(
+      check
+      COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+      DEPENDS ${test_targets}
+    )
+  endif()
+endif()

@@ -18,7 +18,7 @@ namespace usos_rpc {
     /// @param str the C-string
     /// @return N - 1
     export template <std::size_t N>
-    constexpr std::size_t const_string_length(const char (&str)[N]) {
+    constexpr std::size_t const_string_length(const char (&)[N]) {
         return N - 1;
     }
 

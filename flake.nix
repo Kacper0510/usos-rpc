@@ -47,6 +47,7 @@
               ./CMakeLists.txt
               ./src
               ./resources
+              ./tests
             ];
           };
 
@@ -73,12 +74,29 @@
             ];
           enableParallelBuilding = true;
 
-          installPhase = ''
-            mkdir -p $out/bin
-            cp ../bin/* $out/bin/
+          doCheck = true;
+          checkPhase = ''
+            runHook preCheck
+
+            cmake --build . --target check -j"$NIX_BUILD_CORES"
+
+            runHook postCheck
           '';
 
-          meta.mainProgram = "usos-rpc";
+          installPhase = ''
+            runHook preInstall
+
+            mkdir -p $out/bin
+            cp ../bin/* $out/bin/
+
+            runHook postInstall
+          '';
+
+          meta = {
+            description = "USOS timetable integration for Discord";
+            license = lib.licenses.mit;
+            mainProgram = "usos-rpc";
+          };
         };
     in
     {

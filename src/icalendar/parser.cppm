@@ -26,21 +26,28 @@ std::vector<std::string> preprocess(const std::string& text) {
     auto lines = usos_rpc::split(text, "\n");
     auto iter = lines.begin();
     while (iter != lines.end()) {
-        auto current = usos_rpc::strip(*iter);
-        if (current.empty()) {
-            iter = lines.erase(iter);
-            continue;
+        if (!iter->empty() && iter->back() == '\r') {
+            iter->pop_back();
         }
 
-        if (iter->starts_with(" ")) {
+        if (iter != lines.begin() && (iter->starts_with(" ") || iter->starts_with("\t"))) {
             auto previous = iter - 1;
-            previous->append(current);
+            previous->append(iter->substr(1));
             iter = lines.erase(iter);
         } else {
-            *iter = current;
+            if (iter->empty()) {
+                iter = lines.erase(iter);
+                continue;
+            }
             iter++;
         }
     }
+    for (auto& line : lines) {
+        line = usos_rpc::strip(line);
+    }
+    std::erase_if(lines, [](const std::string& line) {
+        return line.empty();
+    });
     return lines;
 }
 

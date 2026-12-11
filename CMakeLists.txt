@@ -305,6 +305,8 @@ if(BUILD_TESTING)
     get_filename_component(test_name "${test_source}" NAME_WLE)
     add_executable(${test_name} EXCLUDE_FROM_ALL "${test_source}")
     target_link_libraries(${test_name} PRIVATE usos-rpc-lib Boost::unit_test_framework)
+    # Silence warnings coming from Boost
+    target_compile_options(${test_name} PRIVATE "$<${gcc_like_cxx}:-Wno-c2y-extensions>")
     add_test(NAME ${test_name} COMMAND ${test_name})
     list(APPEND test_targets ${test_name})
   endforeach()

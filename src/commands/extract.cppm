@@ -158,8 +158,11 @@ namespace usos_rpc::commands {
         for (const auto& format : formats) {
             std::istringstream stream { std::string(input) };
             T val;
-            if (stream >> std::chrono::parse(format, val) >> std::ws && stream.eof()) {
-                return val;
+            if (stream >> std::chrono::parse(format, val)) {
+                // Necessary for MSVC as it is non-conforming to the standards...
+                if (stream.eof() || ((stream >> std::ws) && stream.eof())) {
+                    return val;
+                }
             }
         }
         return std::nullopt;

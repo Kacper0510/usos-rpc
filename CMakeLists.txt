@@ -316,8 +316,8 @@ if(BUILD_TESTING)
 
   if(test_targets)
     add_custom_target(
-      check
-      COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+      check COMMAND
+      ${CMAKE_CTEST_COMMAND} --output-on-failure $<$<BOOL:$<CONFIG>>:-C> $<$<BOOL:$<CONFIG>>:$<CONFIG>>
       DEPENDS ${test_targets}
     )
   endif()

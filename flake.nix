@@ -101,7 +101,9 @@
     in
     {
       packages.${system} = {
-        usos-rpc-gcc = pkgs.callPackage usos-rpc { };
+        usos-rpc-gcc = pkgs.callPackage usos-rpc {
+          inherit (pkgs.gccNGPackages_16) stdenv;
+        };
         usos-rpc-llvm = pkgs.callPackage usos-rpc {
           inherit (llvm-compiler) stdenv;
           llvmPackages = llvm-compiler;

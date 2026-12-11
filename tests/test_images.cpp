@@ -1,6 +1,7 @@
 #define BOOST_TEST_MODULE images_test
 #include <boost/test/unit_test.hpp>
 
+#include <chrono>  // IWYU pragma: keep - necessary for MSVC
 #include <optional>
 #include <string>
 #include <tuple>

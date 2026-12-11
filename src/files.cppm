@@ -109,7 +109,7 @@ namespace usos_rpc {
 
         try {
             return std::string(std::istreambuf_iterator<char>(reader), std::istreambuf_iterator<char>());
-        } catch (const std::ios_base::failure& err) {
+        } catch (const std::ios_base::failure&) {
             throw Exception(ExceptionType::IO, "Cannot read file contents ({})!", path);
         }
     }
@@ -129,7 +129,7 @@ namespace usos_rpc {
 
         try {
             (writer << ... << contents);
-        } catch (const std::ios_base::failure& err) {
+        } catch (const std::ios_base::failure&) {
             throw Exception(ExceptionType::IO, "Cannot write to file ({})!", path);
         }
     }

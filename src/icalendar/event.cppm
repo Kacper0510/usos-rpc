@@ -89,7 +89,7 @@ namespace usos_rpc::icalendar {
                 std::istringstream end_stream(dtend);
                 end_stream.exceptions(std::ios_base::failbit | std::ios_base::badbit);
                 end_stream >> std::chrono::parse("%Y%m%dT%H%M%S", _end);
-            } catch (const std::ios_base::failure& err) {
+            } catch (const std::ios_base::failure&) {
                 throw Exception(ExceptionType::ICALENDAR, "Could not parse event timestamp!");
             }
 

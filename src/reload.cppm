@@ -85,7 +85,7 @@ namespace usos_rpc {
                 received = true;
             }
             return received;
-        } catch (const bip::interprocess_exception& e) {
+        } catch (const bip::interprocess_exception&) {
             return false;
         }
     }

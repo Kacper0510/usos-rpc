@@ -13,9 +13,7 @@ import usos_rpc.icalendar.event;
 
 namespace {
     usos_rpc::icalendar::Event make_event(const std::string& summary) {
-        return usos_rpc::icalendar::Event(
-            summary, "20261015T100000", "20261015T120000", "uid-test", "", std::nullopt
-        );
+        return usos_rpc::icalendar::Event(summary, "20261015T100000", "20261015T120000", "uid-test", "", std::nullopt);
     }
 }
 
@@ -102,10 +100,7 @@ BOOST_AUTO_TEST_CASE(test_toml_table_invalid_formats) {
         "Mathematics" = "not_a_table"
     )";
     auto table1 = toml::parse(toml_invalid_subtable);
-    BOOST_CHECK_THROW(
-        usos_rpc::config::ImageKeyMap(table1.get_as<toml::table>("images")),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW(usos_rpc::config::ImageKeyMap(table1.get_as<toml::table>("images")), usos_rpc::Exception);
 
     // Non-string leaf value
     auto toml_non_string = R"(
@@ -113,10 +108,7 @@ BOOST_AUTO_TEST_CASE(test_toml_table_invalid_formats) {
         "Mathematics"."W" = 12345
     )";
     auto table2 = toml::parse(toml_non_string);
-    BOOST_CHECK_THROW(
-        usos_rpc::config::ImageKeyMap(table2.get_as<toml::table>("images")),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW(usos_rpc::config::ImageKeyMap(table2.get_as<toml::table>("images")), usos_rpc::Exception);
 
     // Empty string leaf value
     auto toml_empty_string = R"(
@@ -124,10 +116,7 @@ BOOST_AUTO_TEST_CASE(test_toml_table_invalid_formats) {
         "Mathematics"."W" = ""
     )";
     auto table3 = toml::parse(toml_empty_string);
-    BOOST_CHECK_THROW(
-        usos_rpc::config::ImageKeyMap(table3.get_as<toml::table>("images")),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW(usos_rpc::config::ImageKeyMap(table3.get_as<toml::table>("images")), usos_rpc::Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

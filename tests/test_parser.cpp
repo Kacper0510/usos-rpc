@@ -182,16 +182,10 @@ BOOST_AUTO_TEST_CASE(test_partial_event_failure) {
 
 BOOST_AUTO_TEST_CASE(test_invalid_calendar_inputs) {
     // Missing BEGIN:VCALENDAR
-    BOOST_CHECK_THROW(
-        usos_rpc::icalendar::parse("END:VCALENDAR"),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW((void) usos_rpc::icalendar::parse("END:VCALENDAR"), usos_rpc::Exception);
 
     // Empty text
-    BOOST_CHECK_THROW(
-        usos_rpc::icalendar::parse(""),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW((void) usos_rpc::icalendar::parse(""), usos_rpc::Exception);
 
     // Missing required calendar property (PRODID)
     std::string missing_prodid =
@@ -199,10 +193,7 @@ BOOST_AUTO_TEST_CASE(test_invalid_calendar_inputs) {
         "X-WR-CALNAME:Schedule\n"
         "X-WR-TIMEZONE:Europe/Warsaw\n"
         "END:VCALENDAR\n";
-    BOOST_CHECK_THROW(
-        usos_rpc::icalendar::parse(missing_prodid),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW((void) usos_rpc::icalendar::parse(missing_prodid), usos_rpc::Exception);
 
     // All events failing to parse
     std::string all_broken =
@@ -218,10 +209,7 @@ BOOST_AUTO_TEST_CASE(test_invalid_calendar_inputs) {
         "DESCRIPTION:Desc\n"
         "END:VEVENT\n"
         "END:VCALENDAR\n";
-    BOOST_CHECK_THROW(
-        usos_rpc::icalendar::parse(all_broken),
-        usos_rpc::Exception
-    );
+    BOOST_CHECK_THROW((void) usos_rpc::icalendar::parse(all_broken), usos_rpc::Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

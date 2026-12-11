@@ -48,7 +48,7 @@ namespace usos_rpc {
     /// or user's home directory. The path is cached after the first call.
     /// @return guaranteed-to-be-valid directory path
     export [[nodiscard]]
-    const std::filesystem::path* const get_config_directory() {
+    const std::filesystem::path* get_config_directory() {
         using namespace std::filesystem;
         static std::unique_ptr<path> cache = nullptr;
         if (cache) {

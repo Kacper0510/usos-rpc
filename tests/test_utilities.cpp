@@ -82,14 +82,14 @@ BOOST_AUTO_TEST_CASE(test_min_duration) {
     using namespace std::chrono_literals;
 
     // Identical duration types
-    BOOST_TEST((usos_rpc::min_duration(10s, 20s) == 10s));
-    BOOST_TEST((usos_rpc::min_duration(30s, 15s) == 15s));
-    BOOST_TEST((usos_rpc::min_duration(10s, 10s) == 10s));
+    BOOST_TEST(usos_rpc::min_duration(10s, 20s) == 10s);
+    BOOST_TEST(usos_rpc::min_duration(30s, 15s) == 15s);
+    BOOST_TEST(usos_rpc::min_duration(10s, 10s) == 10s);
 
     // Mixed duration types (seconds and minutes)
-    BOOST_TEST((usos_rpc::min_duration(50s, 1min) == 50s));
-    BOOST_TEST((usos_rpc::min_duration(2h, 90min) == 90min));
-    BOOST_TEST((usos_rpc::min_duration(1500ms, 1s) == 1000ms));
+    BOOST_TEST(usos_rpc::min_duration(50s, 1min) == 50s);
+    BOOST_TEST(usos_rpc::min_duration(2h, 90min) == 90min);
+    BOOST_TEST(usos_rpc::min_duration(1'500ms, 1s) == 1'000ms);
 }
 
 BOOST_AUTO_TEST_CASE(test_const_string_length) {

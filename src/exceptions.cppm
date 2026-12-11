@@ -109,8 +109,8 @@ namespace usos_rpc {
         /// @param ...args arguments to interpolate
         template <typename... T>
         Exception(ExceptionType type, std::format_string<T...> fmt_str, T&&... args):
-        _type(type),
-        _message(std::format(fmt_str, std::forward<T>(args)...)) {
+        _message(std::format(fmt_str, std::forward<T>(args)...)),
+        _type(type) {
             eprint(TextStyle::WARNING, "Warning - {}: {}\n", _type, _message);
         }
 

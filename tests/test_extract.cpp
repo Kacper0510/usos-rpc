@@ -12,22 +12,38 @@ import usos_rpc.exceptions;
 namespace usos_rpc::commands {
     std::ostream& operator<<(std::ostream& os, const Command& cmd) {
         switch (cmd) {
-            case Command::VERSION: return os << "Command::VERSION";
-            case Command::CONFIG: return os << "Command::CONFIG";
-            case Command::HELP: return os << "Command::HELP";
-            case Command::INSTALL: return os << "Command::INSTALL";
-            case Command::UNINSTALL: return os << "Command::UNINSTALL";
-            case Command::BACKGROUND: return os << "Command::BACKGROUND";
-            case Command::APP: return os << "Command::APP";
-            case Command::RELOAD: return os << "Command::RELOAD";
-            case Command::SKIPS: return os << "Command::SKIPS";
-            case Command::SKIP_ONCE: return os << "Command::SKIP_ONCE";
-            case Command::SKIP_ALL: return os << "Command::SKIP_ALL";
-            case Command::SKIP_DAY: return os << "Command::SKIP_DAY";
-            case Command::RESTORE_ONCE: return os << "Command::RESTORE_ONCE";
-            case Command::RESTORE_ALL: return os << "Command::RESTORE_ALL";
-            case Command::RESTORE_DAY: return os << "Command::RESTORE_DAY";
-            default: return os << "Command(" << static_cast<int>(cmd) << ")";
+            case Command::VERSION:
+                return os << "Command::VERSION";
+            case Command::CONFIG:
+                return os << "Command::CONFIG";
+            case Command::HELP:
+                return os << "Command::HELP";
+            case Command::INSTALL:
+                return os << "Command::INSTALL";
+            case Command::UNINSTALL:
+                return os << "Command::UNINSTALL";
+            case Command::BACKGROUND:
+                return os << "Command::BACKGROUND";
+            case Command::APP:
+                return os << "Command::APP";
+            case Command::RELOAD:
+                return os << "Command::RELOAD";
+            case Command::SKIPS:
+                return os << "Command::SKIPS";
+            case Command::SKIP_ONCE:
+                return os << "Command::SKIP_ONCE";
+            case Command::SKIP_ALL:
+                return os << "Command::SKIP_ALL";
+            case Command::SKIP_DAY:
+                return os << "Command::SKIP_DAY";
+            case Command::RESTORE_ONCE:
+                return os << "Command::RESTORE_ONCE";
+            case Command::RESTORE_ALL:
+                return os << "Command::RESTORE_ALL";
+            case Command::RESTORE_DAY:
+                return os << "Command::RESTORE_DAY";
+            default:
+                return os << "Command(" << static_cast<int>(cmd) << ")";
         }
     }
 }
@@ -254,7 +270,7 @@ BOOST_AUTO_TEST_CASE(test_datetime_parsing) {
         auto local_tp = std::chrono::current_zone()->to_local(*maybe_time);
         auto local_days = std::chrono::floor<std::chrono::days>(local_tp);
         std::chrono::year_month_day ymd { local_days };
-        BOOST_TEST(int(ymd.year()) == 2026);
+        BOOST_TEST(int(ymd.year()) == 2'026);
         BOOST_TEST(unsigned(ymd.month()) == 10);
         BOOST_TEST(unsigned(ymd.day()) == 15);
 
@@ -275,7 +291,7 @@ BOOST_AUTO_TEST_CASE(test_datetime_parsing) {
         auto local_tp = std::chrono::current_zone()->to_local(*maybe_time);
         auto local_days = std::chrono::floor<std::chrono::days>(local_tp);
         std::chrono::year_month_day ymd { local_days };
-        BOOST_TEST(int(ymd.year()) == 2026);
+        BOOST_TEST(int(ymd.year()) == 2'026);
         BOOST_TEST(unsigned(ymd.month()) == 10);
         BOOST_TEST(unsigned(ymd.day()) == 15);
     }
@@ -293,19 +309,13 @@ BOOST_AUTO_TEST_CASE(test_error_handling) {
     // Too many arguments (args > 3, so argc >= 5)
     {
         const char* argv[] = { "usos-rpc", "so", "2026-10-15", "14:30:00", "extra" };
-        BOOST_CHECK_THROW(
-            usos_rpc::commands::parse_command_line_arguments(5, argv),
-            usos_rpc::Exception
-        );
+        BOOST_CHECK_THROW((void) usos_rpc::commands::parse_command_line_arguments(5, argv), usos_rpc::Exception);
     }
 
     // Invalid command / date format
     {
         const char* argv[] = { "usos-rpc", "not-a-valid-command-or-date" };
-        BOOST_CHECK_THROW(
-            usos_rpc::commands::parse_command_line_arguments(2, argv),
-            usos_rpc::Exception
-        );
+        BOOST_CHECK_THROW((void) usos_rpc::commands::parse_command_line_arguments(2, argv), usos_rpc::Exception);
     }
 }
 

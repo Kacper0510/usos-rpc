@@ -41,9 +41,7 @@ BOOST_AUTO_TEST_CASE(test_exception_constructors_and_what) {
     BOOST_TEST(std::string(e2.what()) == "Network timeout");
 
     // std::format constructor
-    usos_rpc::Exception e3(
-        usos_rpc::ExceptionType::CONFIG, "Invalid value {} in section '{}'", 42, "server"
-    );
+    usos_rpc::Exception e3(usos_rpc::ExceptionType::CONFIG, "Invalid value {} in section '{}'", 42, "server");
     BOOST_TEST(std::string(e3.what()) == "Invalid value 42 in section 'server'");
 }
 

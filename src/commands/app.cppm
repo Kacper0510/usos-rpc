@@ -128,8 +128,7 @@ namespace usos_rpc {
 volatile std::sig_atomic_t ctrl_c_detected = 0;
 
 /// @brief Passed to std::signal() as SIGINT and SIGTERM handler.
-/// @param signal ignored
-extern "C" void ctrl_c_signal_handler(int signal) {
+extern "C" void ctrl_c_signal_handler(int) {
     ctrl_c_detected = 1;
 }
 

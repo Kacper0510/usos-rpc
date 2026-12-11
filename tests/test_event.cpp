@@ -21,38 +21,19 @@ BOOST_AUTO_TEST_SUITE(event_tests)
 BOOST_AUTO_TEST_CASE(test_summary_parsing) {
     // Standard format: "Type - Subject"
     usos_rpc::icalendar::Event e1(
-        "W - Advanced Algorithms",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-1",
-        "",
-        std::nullopt
+        "W - Advanced Algorithms", "20261015T100000", "20261015T120000", "uid-1", "", std::nullopt
     );
     BOOST_TEST(e1.subject() == "Advanced Algorithms");
     BOOST_REQUIRE(e1.type().has_value());
     BOOST_TEST(*e1.type() == "W");
 
     // Single part: "Subject" without type
-    usos_rpc::icalendar::Event e2(
-        "General Assembly",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-2",
-        "",
-        std::nullopt
-    );
+    usos_rpc::icalendar::Event e2("General Assembly", "20261015T100000", "20261015T120000", "uid-2", "", std::nullopt);
     BOOST_TEST(e2.subject() == "General Assembly");
     BOOST_TEST(!e2.type().has_value());
 
     // Multiple hyphens: fallback to full summary as subject
-    usos_rpc::icalendar::Event e3(
-        "A - B - C",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-3",
-        "",
-        std::nullopt
-    );
+    usos_rpc::icalendar::Event e3("A - B - C", "20261015T100000", "20261015T120000", "uid-3", "", std::nullopt);
     BOOST_TEST(e3.subject() == "A - B - C");
     BOOST_TEST(!e3.type().has_value());
 }
@@ -60,17 +41,12 @@ BOOST_AUTO_TEST_CASE(test_summary_parsing) {
 BOOST_AUTO_TEST_CASE(test_timestamp_parsing) {
     // Valid timestamps
     usos_rpc::icalendar::Event event(
-        "L - Physics Lab",
-        "20261015T083000",
-        "20261015T100000",
-        "uid-ts",
-        "",
-        std::nullopt
+        "L - Physics Lab", "20261015T083000", "20261015T100000", "uid-ts", "", std::nullopt
     );
 
     auto start_days = std::chrono::floor<std::chrono::days>(event.start());
     std::chrono::year_month_day start_ymd { start_days };
-    BOOST_TEST(int(start_ymd.year()) == 2026);
+    BOOST_TEST(int(start_ymd.year()) == 2'026);
     BOOST_TEST(unsigned(start_ymd.month()) == 10);
     BOOST_TEST(unsigned(start_ymd.day()) == 15);
 
@@ -89,12 +65,7 @@ BOOST_AUTO_TEST_CASE(test_timestamp_parsing) {
     // Invalid timestamp format throws Exception
     BOOST_CHECK_THROW(
         usos_rpc::icalendar::Event(
-            "L - Physics Lab",
-            "not-a-timestamp",
-            "20261015T100000",
-            "uid-invalid",
-            "",
-            std::nullopt
+            "L - Physics Lab", "not-a-timestamp", "20261015T100000", "uid-invalid", "", std::nullopt
         ),
         usos_rpc::Exception
     );
@@ -104,12 +75,7 @@ BOOST_AUTO_TEST_CASE(test_location_parsing) {
     // Full location: 3 lines in description + location address
     std::string desc_full = "Room: 105\nBuilding B\nhttps://usos.test/event/105";
     usos_rpc::icalendar::Event e_full(
-        "C - Chemistry",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-full",
-        desc_full,
-        "ul. Uniwersytecka 1"
+        "C - Chemistry", "20261015T100000", "20261015T120000", "uid-full", desc_full, "ul. Uniwersytecka 1"
     );
 
     BOOST_TEST(e_full.has_full_location());
@@ -125,24 +91,14 @@ BOOST_AUTO_TEST_CASE(test_location_parsing) {
     // Room without "Room: " prefix
     std::string desc_no_prefix = "Auditorium Maximum\nCentral Building\nhttps://usos.test/event/aud";
     usos_rpc::icalendar::Event e_no_prefix(
-        "C - Chemistry",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-no-prefix",
-        desc_no_prefix,
-        "ul. Uniwersytecka 1"
+        "C - Chemistry", "20261015T100000", "20261015T120000", "uid-no-prefix", desc_no_prefix, "ul. Uniwersytecka 1"
     );
     BOOST_REQUIRE(e_no_prefix.room() != nullptr);
     BOOST_TEST(*e_no_prefix.room() == "Auditorium Maximum");
 
     // Partial location: description does not have 3 lines
     usos_rpc::icalendar::Event e_partial(
-        "C - Chemistry",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-partial",
-        "Short description",
-        "ul. Uniwersytecka 1"
+        "C - Chemistry", "20261015T100000", "20261015T120000", "uid-partial", "Short description", "ul. Uniwersytecka 1"
     );
     BOOST_TEST(!e_partial.has_full_location());
     BOOST_REQUIRE(e_partial.address() != nullptr);
@@ -153,12 +109,7 @@ BOOST_AUTO_TEST_CASE(test_location_parsing) {
 
     // No location at all
     usos_rpc::icalendar::Event e_none(
-        "C - Chemistry",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-none",
-        "",
-        std::nullopt
+        "C - Chemistry", "20261015T100000", "20261015T120000", "uid-none", "", std::nullopt
     );
     BOOST_TEST(!e_none.has_full_location());
     BOOST_TEST(e_none.address() == nullptr);
@@ -169,32 +120,19 @@ BOOST_AUTO_TEST_CASE(test_location_parsing) {
 
 BOOST_AUTO_TEST_CASE(test_comparison_and_equality) {
     // Equality only checks UID
-    usos_rpc::icalendar::Event e1(
-        "W - Math", "20261015T100000", "20261015T120000", "same-uid", "", std::nullopt
-    );
-    usos_rpc::icalendar::Event e2(
-        "L - Physics", "20261015T140000", "20261015T160000", "same-uid", "", std::nullopt
-    );
-    BOOST_TEST((e1 == e2));
+    usos_rpc::icalendar::Event e1("W - Math", "20261015T100000", "20261015T120000", "same-uid", "", std::nullopt);
+    usos_rpc::icalendar::Event e2("L - Physics", "20261015T140000", "20261015T160000", "same-uid", "", std::nullopt);
+    BOOST_TEST(e1 == e2);
 
     // Ordering: ordered by start time, end time, then UID
-    usos_rpc::icalendar::Event earlier(
-        "W - Math", "20261015T080000", "20261015T100000", "uid-early", "", std::nullopt
-    );
-    usos_rpc::icalendar::Event later(
-        "W - Math", "20261015T100000", "20261015T120000", "uid-late", "", std::nullopt
-    );
-    BOOST_TEST((earlier < later));
+    usos_rpc::icalendar::Event earlier("W - Math", "20261015T080000", "20261015T100000", "uid-early", "", std::nullopt);
+    usos_rpc::icalendar::Event later("W - Math", "20261015T100000", "20261015T120000", "uid-late", "", std::nullopt);
+    BOOST_TEST(earlier < later);
 }
 
 BOOST_AUTO_TEST_CASE(test_formatting) {
     usos_rpc::icalendar::Event event(
-        "W - Operating Systems",
-        "20261015T100000",
-        "20261015T120000",
-        "uid-os",
-        "",
-        std::nullopt
+        "W - Operating Systems", "20261015T100000", "20261015T120000", "uid-os", "", std::nullopt
     );
     auto formatted = std::format("{}", event);
     BOOST_TEST(!formatted.empty());

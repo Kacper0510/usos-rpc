@@ -1,36 +1,34 @@
 /// @file
 /// @brief Functions for making HTTP requests.
 
-#pragma once
+module;
 
 #include <string>
 #include <string_view>
 
-#include "build_info.hpp"
-#include "exceptions.hpp"
-#include "files.hpp"
-#include "utilities.hpp"
-
 #include "curl/curl.h"
 
-namespace {
+export module usos_rpc.requests;
 
-    /// @brief Internal callback for libcurl's CURLOPT_WRITEFUNCTION.
-    /// @see https://curl.se/libcurl/c/CURLOPT_WRITEFUNCTION.html
-    /// @param buffer new data to handle
-    /// @param size sizeof(char)
-    /// @param nmemb length of the buffer
-    /// @param userp pointer to user data, in this case - std::string
-    /// @return the value of nmemb, signifying no error
-    std::size_t libcurl_callback(const char* buffer, std::size_t size, std::size_t nmemb, void* userp) {
-        size *= nmemb;
+import usos_rpc.build_info;
+import usos_rpc.exceptions;
+import usos_rpc.files;
+import usos_rpc.utilities;
 
-        auto str = (std::string*) userp;
-        str->append(buffer, size);
+/// @brief Internal callback for libcurl's CURLOPT_WRITEFUNCTION.
+/// @see https://curl.se/libcurl/c/CURLOPT_WRITEFUNCTION.html
+/// @param buffer new data to handle
+/// @param size sizeof(char)
+/// @param nmemb length of the buffer
+/// @param userp pointer to user data, in this case - std::string
+/// @return the value of nmemb, signifying no error
+std::size_t libcurl_callback(const char* buffer, std::size_t size, std::size_t nmemb, void* userp) {
+    size *= nmemb;
 
-        return size;
-    }
+    auto str = (std::string*) userp;
+    str->append(buffer, size);
 
+    return size;
 }
 
 namespace usos_rpc {
@@ -65,7 +63,7 @@ namespace usos_rpc {
     /// @param path URI or file path
     /// @return response data
     /// @throws usos_rpc::Exception when the underlying function calls fail
-    std::string fetch_content(const std::string& path) {
+    export std::string fetch_content(const std::string& path) {
         if (path.starts_with("webcal://")) {
             std::string_view real_path(path.begin() + const_string_length("webcal://"), path.end());
             std::string new_path("http://");

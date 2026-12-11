@@ -1,18 +1,20 @@
 /// @file
 /// @brief CMake build info template for automatic variable data insertion.
 
-#pragma once
+module;
 
 #include <array>
-#include <unordered_map>
+#include <format>
 #include <string>
-
-#include "utilities.hpp"
+#include <unordered_map>
 
 #include "battery/embed.hpp"
+#include "boost/version.hpp"
 #include "curl/curl.h"
 
-namespace usos_rpc {
+export module usos_rpc.build_info;
+
+export namespace usos_rpc {
 
     /// @brief Contains semantic version number of this app.
     constexpr const char* VERSION = "@usos-rpc_VERSION@";
@@ -29,11 +31,17 @@ namespace usos_rpc {
     /// @brief Contains auto-generated user agent name.
     constexpr const char* USER_AGENT = "usos-rpc/@usos-rpc_FULL_VERSION@ (@usos-rpc_HOMEPAGE_URL@)";
 
+    /// @brief Contains combined compiler name and version.
+    constexpr const char* COMPILER = "@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@";
+
+    // clang-format off
     /// @brief Contains an array of dependencies and their versions.
-    const auto DEPENDENCIES = make_array<std::string>(
+    const auto DEPENDENCIES = std::to_array<std::string>({
         // @usos-rpc_DEPENDENCIES@
-        curl_version()
-    );
+        std::format("libcurl v{}", curl_version_info(CURLVERSION_NOW)->version),
+        std::format("Boost v{}.{}.{}", BOOST_VERSION / 100000, BOOST_VERSION / 100 % 1000, BOOST_VERSION % 100),
+    });
+    // clang-format on
 
     /// @brief Contains a map of file names embedded in the source file and their content.
     const std::unordered_map<std::string, const char*> EMBEDDED_FILES {

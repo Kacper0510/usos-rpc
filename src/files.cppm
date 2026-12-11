@@ -1,14 +1,14 @@
 /// @file
 /// @brief Functions for file operations and config directory paths.
 
-#pragma once
+module;
 
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 
-#include "exceptions.hpp"
+#include "boost/dll/runtime_symbol_info.hpp"
 
 #ifdef _WIN32
     #include <shlobj.h>
@@ -19,11 +19,15 @@
     #include <unistd.h>
 #endif
 
+export module usos_rpc.files;
+
+import usos_rpc.exceptions;
+
 namespace usos_rpc {
 
     /// @brief Returns system-specific base directory.
     /// @return %AppData% on Windows, ~/.config on Unix
-    [[nodiscard]]
+    export [[nodiscard]]
     std::filesystem::path get_base_directory() {  // clang-format off
         #ifdef _WIN32
             PWSTR result = nullptr;
@@ -43,8 +47,8 @@ namespace usos_rpc {
     /// @brief Returns config directory path based on the value of environmental variable USOS_RPC_DIR
     /// or user's home directory. The path is cached after the first call.
     /// @return guaranteed-to-be-valid directory path
-    [[nodiscard]]
-    const std::filesystem::path* const get_config_directory() {
+    export [[nodiscard]]
+    const std::filesystem::path* get_config_directory() {
         using namespace std::filesystem;
         static std::unique_ptr<path> cache = nullptr;
         if (cache) {
@@ -87,25 +91,16 @@ namespace usos_rpc {
     }
 
     /// @brief Retrieves current executable file path.
-    /// @see https://stackoverflow.com/a/55579815/23240713
     /// @return executable path
-    std::filesystem::path get_executable_path() {  // clang-format off
-        #ifdef _WIN32
-            wchar_t path[MAX_PATH] = { 0 };
-            GetModuleFileNameW(nullptr, path, MAX_PATH);
-            return path;
-        #else
-            char result[PATH_MAX];
-            ssize_t count = readlink("/proc/self/exe", result, PATH_MAX);
-            return std::string(result, (count > 0) ? count : 0);
-        #endif
-    }  // clang-format on
+    export std::filesystem::path get_executable_path() {
+        return boost::dll::program_location();
+    }
 
     /// @brief Reads file contents.
     /// @param path file path to read
     /// @return file contents
     /// @throws usos_rpc::Exception when reading the file fails
-    std::string read_file(const std::string& path) {
+    export std::string read_file(const std::string& path) {
         std::ifstream reader(path, std::ios::binary);
         if (!reader) {
             throw Exception(ExceptionType::IO, "Cannot read file contents ({})!", path);
@@ -114,22 +109,28 @@ namespace usos_rpc {
 
         try {
             return std::string(std::istreambuf_iterator<char>(reader), std::istreambuf_iterator<char>());
-        } catch (const std::ios_base::failure& err) {
+        } catch (const std::ios_base::failure&) {
             throw Exception(ExceptionType::IO, "Cannot read file contents ({})!", path);
         }
     }
 
     /// @brief Writes file contents.
-    /// @tparam T contents' type
+    /// @tparam ...T contents' types
     /// @param path file path to write
-    /// @param contents contents to write
+    /// @param ...contents contents to write
     /// @throws usos_rpc::Exception when writing the file fails
-    template <typename T>
-    void write_file(const std::string& path, const T& contents) {
+    export template <typename... T>
+    void write_file(const std::string& path, const T&... contents) {
         std::ofstream writer(path, std::ios::binary);
         if (!writer) {
             throw Exception(ExceptionType::IO, "Cannot write to file ({})!", path);
         }
-        writer << contents;
+        writer.exceptions(std::ios_base::badbit);
+
+        try {
+            (writer << ... << contents);
+        } catch (const std::ios_base::failure&) {
+            throw Exception(ExceptionType::IO, "Cannot write to file ({})!", path);
+        }
     }
 }

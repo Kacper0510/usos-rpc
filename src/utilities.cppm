@@ -1,12 +1,15 @@
 /// @file
 /// @brief Things that should be in the standard library, but for some reason are not.
 
-#pragma once
+module;
 
-#include <algorithm>
+#include <chrono>
 #include <cstddef>
+#include <filesystem>
 #include <string>
 #include <vector>
+
+export module usos_rpc.utilities;
 
 namespace usos_rpc {
 
@@ -14,8 +17,8 @@ namespace usos_rpc {
     /// @tparam N length that will be returned
     /// @param str the C-string
     /// @return N - 1
-    template <std::size_t N>
-    constexpr std::size_t const_string_length(const char (&str)[N]) {
+    export template <std::size_t N>
+    constexpr std::size_t const_string_length(const char (&)[N]) {
         return N - 1;
     }
 
@@ -23,7 +26,7 @@ namespace usos_rpc {
     /// @param input string to split
     /// @param delimiter where to split
     /// @return vector of strings
-    [[nodiscard]]
+    export [[nodiscard]]
     std::vector<std::string> split(const std::string& input, const std::string& delimiter) {
         std::vector<std::string> result;
         std::size_t start = 0;
@@ -40,7 +43,7 @@ namespace usos_rpc {
     /// @brief Removes whitespace from the beginning and the end of a string.
     /// @param input string to process
     /// @return stripped/trimmed string
-    [[nodiscard]]
+    export [[nodiscard]]
     std::string strip(const std::string& input) {
         std::size_t start = 0;
         std::size_t end = input.size();
@@ -53,29 +56,24 @@ namespace usos_rpc {
         return input.substr(start, end - start);
     }
 
-    /// @brief Checks if a container contains a value.
-    /// @tparam T container type
-    /// @tparam V value type
-    /// @param container container to check
-    /// @param value value to match
-    /// @return true if the value is in the container
-    template <typename T, typename V>
+    /// @brief Joins a range into a single string with a delimiter.
+    /// @param input range of formattable objects to join
+    /// @param delimiter character to insert between each element
+    /// @return joined string
+    export template <std::ranges::input_range R>
+    requires std::formattable<std::ranges::range_reference_t<R>, char>
     [[nodiscard]]
-    bool contains(const T& container, const V& value) {
-        return std::find(container.begin(), container.end(), value) != container.end();
-    }
-
-    /// @brief Creates a standard library array from a list of values without specifying size.
-    /// @see https://gist.github.com/klmr/2775736
-    /// @tparam ...T types of values
-    /// @param ...values values to put in the array
-    /// @return std::array of values
-    template <typename... T>
-    [[nodiscard]]
-    constexpr std::array<typename std::decay<typename std::common_type<T...>::type>::type, sizeof...(T)> make_array(
-        T&&... values
-    ) {
-        return { std::forward<T>(values)... };
+    std::string join(R&& input, char delimiter) {
+        std::string joined;
+        bool first = true;
+        for (auto&& e : input) {
+            if (!first) {
+                joined.push_back(delimiter);
+            }
+            first = false;
+            std::format_to(std::back_inserter(joined), "{}", std::forward<decltype(e)>(e));
+        }
+        return joined;
     }
 
     /// @brief Returns the minimal value out of two chrono durations.
@@ -85,7 +83,7 @@ namespace usos_rpc {
     /// @param duration1 first duration
     /// @param duration2 second duration
     /// @return the minimum
-    template <typename T1, typename T2>
+    export template <typename T1, typename T2>
     [[nodiscard]]
     auto min_duration(const T1& duration1, const T2& duration2) {
         using CommonType = typename std::common_type<T1, T2>::type;
@@ -97,7 +95,7 @@ namespace usos_rpc {
     /// @brief Checks whether systemd is used as init system.
     /// @see https://superuser.com/a/1631444
     /// @return true if systemd is used as init system, false otherwise or on Windows
-    [[nodiscard]]
+    export [[nodiscard]]
     bool using_systemd() {  // clang-format off
         #ifndef _WIN32
             return std::filesystem::exists("/run/systemd/system");

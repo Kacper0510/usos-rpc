@@ -1,22 +1,42 @@
-[93mUSOS Discord Rich Presence {version}[0m
+[93mUSOS Discord Rich Presence {}[0m
 Links your USOS timetable to Discord as an activity.
 
-[92mUsage:[0m [93m{exe_name}[0m [96m[command][0m
+[92mUsage:[0m [93m{}[0m [96m[command] [datetime][0m
 
 If no command has been specified, the program runs in "service mode", i.e.
 does not ever stop unless terminated manually and continuously sends relevant
 Rich Presence information to Discord, according to the configuration file.
 
+When datetime is specified, the program simulates the provided time instead of
+using the current system time. The format should be ISO 8601 or similar but
+without timezone information, e.g. "2026-01-01 12:00" or "2024-01-01T12:00:00".
+Date or time can be omitted, in which case the current date or time is used.
+
 [92mAvailable commands (can also be run with the preceding hyphens):[0m
     [96mh, ?, help[0m          Shows this help message.
     [96mv, version[0m          Shows full version number and dependencies.
-    [96mc, config[0m           Prints currently selected configuration directory
-    [96m[0m                    path. See the next section for more information.
-{more}
+    [96mr, reload[0m           Reloads configuration on a running service.
+    [96ms, skips[0m            Prints all upcoming skipped events.
+    [96m[0m                    May be filtered by providing the datetime argument.
+    [96mso, skip-once[0m       Skips the next upcoming event. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96msa, skip-all[0m        Skips all similar upcoming events. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96msd, skip-day[0m        Skips the chosen day entirely. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mro, restore-once[0m    Restores the next upcoming event. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mra, restore-all[0m     Restores all similar upcoming events. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mrd, restore-day[0m     Restores the chosen day entirely. The selection may
+    [96m[0m                    be influenced by providing the datetime argument.
+    [96mc, config[0m           Prints the currently selected configuration directory.
+    [96m[0m                    See the next section for more information.
+{}
 [92mEnvironment variables:[0m
     [96mUSOS_RPC_DIR[0m        Changes configuration directory to a custom location.
-    [96m[0m                    Must be a valid path. By default, the home directory
+    [96m[0m                    Must be a valid path. By default, the .config directory
     [96m[0m                    is selected on Linux and %AppData% on Windows.
     [96mNO_COLOR[0m            Disables ANSI color codes in the console output.
 
-Please report any bugs on GitHub: https://{github_url}/issues
+Please report any bugs on GitHub: https://{}/issues

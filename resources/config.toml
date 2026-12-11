@@ -20,7 +20,44 @@ discord_app_id = ""
 # TYPE: unsigned integer
 idle_refresh_rate = 30
 
-# Temporary property for setting large image key in the presence payload.
-# EXPERIMENTAL
+# Format string for the {location} field in the Rich Presence activity.
+# The following placeholders are available:
+# {room}, {building}, {address}
+# DEFAULT: "{room} - {building}"
 # TYPE: string
-image_key = ""
+location_format = "{room} - {building}"
+
+# Format string for the Rich presence activity's state and details fields.
+# It can have one or two lines, separated by a newline character.
+# The following placeholders are available:
+# {uid}, {subject}, {type}, {url}, {location}, {start}, {end}
+# DEFAULT: "{subject} - {type}\n{location}"
+# TYPE: string
+status_format = """
+{subject} - {type}
+{location}
+"""
+
+# 2-dimensional table defining which images to use for which events.
+# The images need to be uploaded to the Discord developer app's Rich Presence assets page.
+# Use _ as a wildcard for any subject or type.
+# The most specific match will be used as the large image key, while the second
+# most specific match will be used as the small image key.
+# If the field is a string, it will be used as the image key for all events.
+# EXAMPLE:
+# [images]
+# _._ = "default_image"      # Default image for all events
+# "C++"._ = "cpp_image"      # Image for all C++ events
+# "C++"."W" = "cpp_lecture"  # Image for C++ lectures
+# DEFAULT: empty table
+# TYPE: table of tables of strings OR string
+[images]
+
+# Table defining type aliases for events.
+# Use this to change the appearance of {type} placeholders in the status_format field.
+# EXAMPLE:
+# [type_aliases]
+# "W" = "Lecture"
+# DEFAULT: empty table
+# TYPE: table of strings
+[type_aliases]
